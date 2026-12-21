@@ -210,6 +210,14 @@ canvas { display: block; }
   .px-portrait-bossrow { flex-wrap: nowrap !important; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
   .px-portrait-bossrow::-webkit-scrollbar { display: none; }
   .px-portrait-bossrow > * { flex-shrink: 0; }
+  html, body, #root {
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden !important;
+  margin: 0;
+  padding: 0;
+}
+
 }
 
 
