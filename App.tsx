@@ -10607,7 +10607,7 @@ function makeAudio() {
    ไม่มีการเชื่อมต่อตอนเปิดหน้า: connect() ถูกเรียกเมื่อกดสร้าง/เข้าห้องเท่านั้น
    โหมดบอทและฝึกซ้อมจึงเล่นออฟไลน์ได้เหมือนเดิม
    เซิร์ฟเวอร์ทำหน้าที่จัดห้องและส่งต่อข้อความ ส่วนเกมยังจำลองที่เครื่อง Host */
-const SERVER_URL = 'https://sketch-legends-server.onrender.com';
+const SERVER_URL = 'https://sketch-legends-server-1.onrender.com';
 const CONNECT_WAIT_MS = 70000; /* Render แพ็กเกจฟรีอาจใช้เวลาปลุกเครื่องเกือบนาที */
 const createSocket = (): Socket => io(SERVER_URL, {
   autoConnect: false,
