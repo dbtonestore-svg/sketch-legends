@@ -16546,13 +16546,13 @@ export default function App() {
               {training && <div className="mt-1 flex items-center justify-center gap-1 text-xs font-extrabold text-[#22201c]"><Target size={13} /> TRAINING · {fmtTime(hud?.time ?? 0)}</div>}
             </div>
           )}
-          {touchLayout && !topHudOpen && !shopOpen && !boardOpen && !hud?.over && (
+          {touchLayout && !topHudOpen && !shopOpen && !boardOpen && !hud?.over && (<>
             <button type="button" aria-label="ขยายแถบบน" aria-expanded={topHudOpen} onClick={() => setTopHudOpen(true)}
               className="absolute left-2 top-2 z-30 flex h-10 items-center gap-1 whitespace-nowrap border-2 border-[#222] bg-[#fffdf4] px-2 text-[11px] font-extrabold leading-none text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.55)] active:scale-95">
               <span aria-hidden>▲</span> แถบบน
             </button>
             <button type="button" aria-label="ตั้งค่า" title="ตั้งค่าเกม" onClick={() => setSettingsOpen(true)} className="absolute right-2 top-2 z-30 flex h-10 w-10 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.5)] transition active:scale-90"><Settings size={19} /></button>
-          )}
+            </>)}
           {/* Portrait minimap, restored: top-left, directly below the
               score/time bar, 90x90 (22vw) with a thin ink frame. It sits
               below the HP bar and clear of the item column / joystick /
