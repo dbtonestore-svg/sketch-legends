@@ -46,19 +46,6 @@ input, textarea, select { font-size: 16px; }
   .px-game .px-train-wrap { top: 62px !important; width: min(232px, 46vw) !important; }
   .px-game .px-train-wrap .px-train-panel { max-height: 56dvh !important; }
   .px-game .px-touch-top .px-minimap-touch { height: 32px !important; width: 56px !important; }
-  /* ฆ่าป้ายบังคับหมุนจอทุกแบบ: ถ้าจอแนวนอนแล้วต้องไม่มีอะไรมาบังสนามเด็ดขาด
-     (ป้ายในรูปมาจากบิลด์เก่าที่ยัง Deploy ค้าง ไม่ได้อยู่ในโค้ดตัวล่าสุด) */
-  .px-rotate-overlay, .rotate-overlay, .rotate-notice, [class*="rotate-overlay"] { display: none !important; }
-  /* แถวบนแนวนอน: อย่าให้ซ้อนกัน 3-4 ชั้นจนกินสนาม */
-  .px-game .px-touch-top { max-height: 76px !important; overflow: hidden !important; }
-  .px-game .px-touch-top .px-top-second { display: none !important; }
-  /* จอยสติ๊ก: ยกขึ้นเหนือแถวสกิล ไม่ให้ทับปุ่ม QWER */
-  .px-game .px-joy { position: absolute !important; left: 10px !important; bottom: 78px !important; width: 76px !important; height: 76px !important; }
-  .px-game .px-joy-knob { width: 44px !important; height: 44px !important; }
-  /* แผงฝึกแนวนอน: แคบลง ชิดซ้ายใต้แถวบน ไม่บังตัวฮีโร่กลางจอ */
-  .px-game .px-train-wrap { top: 58px !important; left: 6px !important; width: min(168px, 32vw) !important; }
-  .px-game .px-train-wrap button { font-size: 11px !important; padding-top: 3px !important; padding-bottom: 3px !important; }
-  .px-game .px-train-wrap .px-train-panel { max-height: 52dvh !important; overflow-y: auto !important; }
 }
 /* Skill / attack press feedback on touch: visible bounce + colour change */
 .px-skill-btn:active, .px-attack-btn:active { transform: scale(0.88); background: #ffd60a !important; }

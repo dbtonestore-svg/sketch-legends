@@ -29851,7 +29851,7 @@ export default function App() {
       const landscapePhoneZoom = w > h && w <= 950 && w >= 320
         && window.matchMedia('(pointer: coarse)').matches;
       g.zoom = landscapePhoneZoom
-        ? clamp(Math.min(w / 1150, h / 600), 0.45, 0.82)
+        ? clamp(Math.min(w / 1900, h / 750), 0.34, 0.48)
         : clamp(Math.min(w / 1280, h / 720), 0.36, 0.82);
       /* mouse screen -> mouseWorldX/Y every frame (camera moves under a
          still mouse); a held skill's aim follows the mouse */
@@ -31417,7 +31417,7 @@ export default function App() {
               <div className="px-top-second mt-1.5 flex items-center gap-1.5">
                 {!training && !portraitTouch && (
                 <div className="shrink-0 overflow-hidden border-2 border-[#222] bg-[#f4efe1] shadow-[2px_2px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '18px 4px 16px 4px / 4px 16px 4px 18px' }}>
-                  <canvas ref={minimapRef} className={`cursor-pointer ${isLandscapePhone ? 'px-minimap-touch h-[32px] w-[56px]' : 'h-[44px] w-[76px]'}`}
+                  <canvas ref={minimapRef} className={`cursor-pointer ${isLandscapePhone ? 'px-minimap-touch h-[58px] w-[104px]' : 'h-[44px] w-[76px]'}`}
                     onClick={e => {
                       const g = gameRef.current; if (!g) return;
                       const lp = localPoint(e.currentTarget as HTMLElement, e.clientX, e.clientY);
