@@ -1750,13 +1750,16 @@ interface G {
      กดค้าง = ล็อกศัตรูใกล้สุด เดินเข้าหาแล้วตีต่อเนื่อง; ไม่กดก็ยัง
      ตีเองอัตโนมัติเมื่อศัตรูอยู่ในระยะโจมตี (พฤติกรรมโค้ดเก่า) */
   attackHeld: boolean;
+  /* ปุ่มโจมตีป้อมเฉพาะถูกกดค้างอยู่หรือไม่: กดค้าง = ล็อกป้อม/คริสตัล
+     ศัตรูใกล้สุดแล้วเดินไปตีต่อเนื่อง (ไม่ผ่านประตู tap ของปุ่มดาบ) */
+  turretHold: boolean;
   attackTapSeq?: number; attackTapFiredSeq?: number; /* กดย้ำ 1 ครั้ง = ตี 1 ครั้ง */
   over: '' | 'win' | 'lose'; announce: string; announceT: number; events: string[];
   shopMsg: string; heroKind: HeroKind; gameId: string; campRespawn: number[];
   guestMx: number; guestMy: number; guestAim: number; guestOffline: boolean;
   /* room play: one input stream per human guest, keyed by unit id;
      offline/left guests are handed to the bot AI (game never stalls) */
-  guestInputs?: Record<number, { mx: number; my: number; aim: number; offline: boolean; atkSeq?: number }>;
+  guestInputs?: Record<number, { mx: number; my: number; aim: number; offline: boolean; atkSeq?: number; tgt?: number }>;
   guestTapFired?: Record<number, number>;
   localGuestKey?: string;
   /* netcode (guest only): sent inputs awaiting host ack, host ack per guest
@@ -2035,7 +2038,7 @@ function createGame(hero: HeroKind, guestHero?: HeroKind, guestIsPlayer = false,
     units, projs: [], parts: [], texts: [], beams: [], rings: [], decals: [], zones: [], time: 0,
     scoreBlue: 0, scoreRed: 0, waveT: 6, camX: player.x, camY: player.y,
     camLocked: true, viewW: 960, viewH: 600, zoom: 1, shake: 0, moveTx: 0, moveTy: 0, hasMove: false,
-    attackTarget: -1, attackRight: false, attackHeld: false, over: '', announce: `${mode} เริ่มแล้ว! คุณอยู่ฝั่ง${playerSide === 'blue' ? 'น้ำเงิน (ล่างซ้าย)' : 'แดง (บนขวา)'} · บอท${DIFFICULTY_LABEL[difficulty]} · พังป้อมเลนใดเลนหนึ่งให้ครบ ${mode === '5v5' ? 2 : 1} ตัว`, announceT: 4.5, events: [],
+    attackTarget: -1, attackRight: false, attackHeld: false, turretHold: false, over: '', announce: `${mode} เริ่มแล้ว! คุณอยู่ฝั่ง${playerSide === 'blue' ? 'น้ำเงิน (ล่างซ้าย)' : 'แดง (บนขวา)'} · บอท${DIFFICULTY_LABEL[difficulty]} · พังป้อมเลนใดเลนหนึ่งให้ครบ ${mode === '5v5' ? 2 : 1} ตัว`, announceT: 4.5, events: [],
     shopMsg: '', heroKind: player.kind as HeroKind, gameId: Math.random().toString(36).slice(2) + Date.now().toString(36),
     campRespawn: CAMPS.map(() => 0), guestMx: 0, guestMy: 0, guestAim: Math.PI, guestOffline: false,
     /* guest resync reset ทุกเกมใหม่: snap.time ของเกมใหม่เริ่มจาก 0 เสมอ
@@ -2094,7 +2097,7 @@ function createTrainingGame(hero: HeroKind): G {
     units: [player], projs: [], parts: [], texts: [], beams: [], rings: [], decals: [], zones: [], time: 0,
     scoreBlue: 0, scoreRed: 0, waveT: 9999, camX: player.x, camY: player.y,
     camLocked: true, viewW: 960, viewH: 600, zoom: 1, shake: 0, moveTx: 0, moveTy: 0, hasMove: false,
-    attackTarget: -1, attackRight: false, attackHeld: false, over: '', announce: 'ห้องฝึก Training — เสกบอทจากแผงเครื่องมือฝึกได้เลย', announceT: 4,
+    attackTarget: -1, attackRight: false, attackHeld: false, turretHold: false, over: '', announce: 'ห้องฝึก Training — เสกบอทจากแผงเครื่องมือฝึกได้เลย', announceT: 4,
     events: [], shopMsg: '', heroKind: hero,
     gameId: 'train-' + Math.random().toString(36).slice(2),
     campRespawn: CAMPS.map(() => 0), guestMx: 0, guestMy: 0, guestAim: Math.PI, guestOffline: true,
@@ -2833,16 +2836,21 @@ function updatePlayerAttack(g: G, p: Unit, dt: number, canChase: boolean) {
     target = null;
   }
   /* ปุ่มดาบ/Space = กดย้ำ 1 ครั้ง = ตี 1 ครั้งเท่านั้น ห้ามกดค้างตีรัว
-     ไม่มี tap ค้าง = ไม่ตีเองเด็ดขาด แม้ศัตรูอยู่ในระยะ */
+     ไม่มี tap ค้าง = ไม่ตีเองเด็ดขาด แม้ศัตรูอยู่ในระยะ
+     ยกเว้นปุ่มโจมตีป้อม (turretHold + เป้าล็อกเป็นป้อม/คริสตัล) =
+     กดค้างแล้วเดินไปตีต่อเนื่อง ไม่ผ่านประตู tap */
   const tapSeq = g.attackTapSeq ?? 0, firedSeq = g.attackTapFiredSeq ?? 0;
-  if (tapSeq <= firedSeq) return;
-  if (!canChase) { g.attackTapFiredSeq = tapSeq; return; }
+  const turretHold = !!g.turretHold && !!target && isStructure(target);
+  if (!turretHold) {
+    if (tapSeq <= firedSeq) return;
+    if (!canChase) { g.attackTapFiredSeq = tapSeq; return; }
+  } else if (!canChase) return; /* ถือปุ่มป้อม + ขยับจอยอยู่ = รอปล่อยจอยก่อน แล้วค่อยไล่ตี (ไม่กิน tap, ไม่ล้างเป้า) */
   if (!target) target = nearestAttackable(g, p, 640);
   if (!target || target.dead || target.team === p.team) { g.attackTapFiredSeq = tapSeq; return; }
   if (dist(p.x, p.y, target.x, target.y) <= p.range + target.radius * 0.7 + 8) {
     p.facing = Math.atan2(target.y - p.y, target.x - p.x);
     faceDirFromDx(p, target.x - p.x);
-    if (p.atkTimer <= 0) { basicAttack(g, p, target); g.attackTapFiredSeq = tapSeq; }
+    if (p.atkTimer <= 0) { basicAttack(g, p, target); if (!turretHold) g.attackTapFiredSeq = tapSeq; }
   } else moveToward(p, target.x, target.y, dt);
 }
 function enemiesOf(g: G, u: Unit): Unit[] {
@@ -5403,7 +5411,7 @@ function updateGame(g: G, dt: number, input: Input) {
     if (p.recallT > 0 && mag > 0.12) cancelRecall(g, p, 'Recall ถูกยกเลิก (ขยับ)');
     if (p.recallT > 0) mag = 0;
     if (mag > 0.12) {
-      g.hasMove = false; g.attackTarget = -1;
+      g.hasMove = false; if (!g.turretHold) g.attackTarget = -1; /* ขยับจอย = ยกเลิกเป้า ยกเว้นกำลังกดปุ่มโจมตีป้อมค้าง */
       const [nx, ny] = screenDirToWorld(mx, my);
       const spd = p.speed * (p.stickyT > 0 ? 0.32 : p.slowT > 0 ? 0.55 : p.inkSlowT > 0 ? 0.7 : 1) * (p.atkBuffT > 0 ? 1.18 : 1) * ((p as any).sharpE_T > 0 ? 1.3 : 1) * ((p.hlHasteT ?? 0) > 0 ? 1.25 : 1) * Math.min(1, mag);
       p.x = Math.max(WORLD_MARGIN, Math.min(WORLD_W - WORLD_MARGIN, p.x + nx * spd * dt));
@@ -5440,9 +5448,22 @@ function updateGame(g: G, dt: number, input: Input) {
       guest.facing = Math.atan2(gwy, gwx);
       faceDirFromDx(guest, gwx * 100);
     }
+    /* Guest กดปุ่มโจมตีป้อม: ล็อกป้อม/คริสตัลที่ Guest เลือกไว้แล้วเดินไปตีต่อเนื่อง
+       (ไม่ผ่านประตู tap ดาบ และไม่ใช้ nearestAttackable ที่หักคะแนนป้อม) */
+    const gTgtId = inp.tgt ?? -1;
+    const gTgtUnit = gTgtId >= 0 ? byId(g, gTgtId) ?? null : null;
+    const turretTgt = gTgtUnit && !gTgtUnit.dead && gTgtUnit.team !== guest.team && isStructure(gTgtUnit) ? gTgtUnit : null;
+    if (turretTgt) {
+      if (dist(guest.x, guest.y, turretTgt.x, turretTgt.y) <= guest.range + turretTgt.radius * 0.7 + 8 && guest.atkTimer <= 0 && guest.dashT <= 0 && guest.recallT <= 0) {
+        guest.facing = Math.atan2(turretTgt.y - guest.y, turretTgt.x - guest.x); faceDirFromDx(guest, turretTgt.x - guest.x);
+        basicAttack(g, guest, turretTgt);
+      } else if (gm <= 0.12 && guest.rootT <= 0 && guest.stunT <= 0 && guest.recallT <= 0) {
+        moveToward(guest, turretTgt.x, turretTgt.y, dt);
+      }
+    }
     /* Guest: tap ดาบใหม่ = ตี 1 ครั้ง กดค้าง/ไม่กด = ไม่ตีเอง */
     const gTapSeq = inp.atkSeq ?? 0, gTapFired = (g.guestTapFired ?? {})[guest.id] ?? 0;
-    const gt = gTapSeq > gTapFired ? nearestAttackable(g, guest, 640) : null;
+    const gt = !turretTgt && gTapSeq > gTapFired ? nearestAttackable(g, guest, 640) : null;
     if (gt && dist(guest.x, guest.y, gt.x, gt.y) <= guest.range + gt.radius * 0.7 + 8 && guest.atkTimer <= 0 && guest.dashT <= 0 && guest.recallT <= 0) {
       basicAttack(g, guest, gt);
       (g.guestTapFired ??= {})[guest.id] = gTapSeq;
@@ -12655,7 +12676,7 @@ interface MpAction { seq: number; type: 'skill' | 'buy' | 'sell' | 'upgrade' | '
    t:'snap' host -> guests snapshot (~20/s), timestamp = host wall clock,
             ack = latest applied input seq PER GUEST (guestAck[guestKey]). */
 type RoomMessage =
-  | { t: 'in'; seq: number; id: string; mx: number; my: number; ax: number; ay: number; atk: number; s1: number; s2: number; s3: number; ult: number; dt?: number }
+  | { t: 'in'; seq: number; id: string; mx: number; my: number; ax: number; ay: number; atk: number; tgt: number; s1: number; s2: number; s3: number; ult: number; dt?: number }
   | { t: 'snap'; timestamp: number; time: number; ack: Record<string, number> };
 /* ===== room lobby (RoomValue = host-written room, GuestRec = latest packet
    per guest: lobby choice first, then live input during the match) ===== */
@@ -13090,7 +13111,9 @@ function previewLocalAttack(g: G, p: Unit) {
     g.attackTarget = -1; target = null;
   }
   const tapSeq = g.attackTapSeq ?? 0;
-  if (tapSeq <= (g.attackTapFiredSeq ?? 0)) return;
+  /* ปุ่มโจมตีป้อม (Guest): กดค้าง = ตีป้อมที่ล็อกไว้ต่อเนื่อง ไม่ผ่านประตู tap */
+  const turretHold = !!g.turretHold && !!target && isStructure(target);
+  if (!turretHold && tapSeq <= (g.attackTapFiredSeq ?? 0)) return;
   if (!target) target = nearestAttackable(g, p, 640);
   if (!target || dist(p.x, p.y, target.x, target.y) > p.range + target.radius * 0.7 + 8) return;
   if (wallsActive && losBlocked(p.x, p.y, target.x, target.y, 38)) return;
@@ -13106,7 +13129,7 @@ function previewLocalAttack(g: G, p: Unit) {
     if (t) basicAttack(sim, actor, t);
   });
   p.atkAnim = 0.36; p.atkTimer = 1 / (speed * (p.atkBuffT > 0 ? 1.45 : 1));
-  g.attackTapFiredSeq = tapSeq;
+  if (!turretHold) g.attackTapFiredSeq = tapSeq;
 }
 
 /* ===== Client-Side Prediction เฉพาะฮีโร่ของ Guest =====
@@ -13294,7 +13317,7 @@ function clientTick(g: G, dt: number, input: Input) {
     let mag = Math.hypot(mx, my);
     if (p.recallT > 0 && mag > 0.12) cancelRecall(g, p, 'Recall ถูกยกเลิก (ขยับ)');
     if (p.recallT > 0 || p.rootT > 0 || p.stunT > 0 || p.dashT > 0) mag = 0; /* ติด Dash/Stun/Root = หยุด prediction ใช้ตำแหน่ง Host */
-    if (mag > 0.12) { g.attackTarget = -1; g.hasMove = false; /* ขยับเอง = ยกเลิกเป้า */ }
+    if (mag > 0.12) { if (!g.turretHold) g.attackTarget = -1; g.hasMove = false; /* ขยับเอง = ยกเลิกเป้า (ยกเว้นกำลังกดปุ่มโจมตีป้อมค้าง) */ }
   }
   /* guest ฝั่งห้อง: โจมตีปกติแบบโค้ดเก่าเหมือนโฮสต์ทุกประการ
      (ศัตรูในระยะตีเองอัตโนมัติ / ล็อกเป้าหรือกดปุ่มโจมตีค้างเดินเข้าหา) */
@@ -15262,6 +15285,7 @@ export default function App() {
                 my: staleMove ? 0 : clamp(v?.pkt?.my ?? v?.my ?? 0, -1, 1),
                 aim: v?.aim ?? Math.PI, offline,
                 atkSeq: (v?.pkt as { atk?: number } | undefined)?.atk ?? 0,
+                tgt: (v?.pkt as { tgt?: number } | undefined)?.tgt ?? -1,
               };
             }
             if (offline) { anyOffline = true; continue; }
@@ -15353,6 +15377,7 @@ export default function App() {
               t: 'in', seq, id: identityRef.current, mx, my, dt: FIXED_DT,
               ax: Math.round(Math.cos(aimR) * 100) / 100, ay: Math.round(Math.sin(aimR) * 100) / 100,
               atk: g.attackTapSeq ?? 0,
+              tgt: g.attackTarget ?? -1,
               s1: actionQueueRef.current.some(a => a.type === 'skill' && a.slot === 0) ? 1 : 0,
               s2: actionQueueRef.current.some(a => a.type === 'skill' && a.slot === 1) ? 1 : 0,
               s3: actionQueueRef.current.some(a => a.type === 'skill' && a.slot === 2) ? 1 : 0,
@@ -16487,18 +16512,6 @@ export default function App() {
                 <button aria-label="เมนูสกอร์บอร์ด" onClick={() => { setShopOpen(false); setBoardOpen(v => !v); }} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--panel)]"><ListOrdered size={19} /></button>
               </div>
               <div className="px-top-second mt-1.5 flex items-center gap-1.5">
-                {!training && !portraitTouch && (
-                <div className="shrink-0 overflow-hidden border-2 border-[#222] bg-[#f4efe1] shadow-[2px_2px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '18px 4px 16px 4px / 4px 16px 4px 18px' }}>
-                  <canvas ref={minimapRef} className={`cursor-pointer ${isLandscapePhone ? 'px-minimap-touch h-[32px] w-[56px]' : 'h-[44px] w-[76px]'}`}
-                    onClick={e => {
-                      const g = gameRef.current; if (!g) return;
-                      const lp = localPoint(e.currentTarget as HTMLElement, e.clientX, e.clientY);
-                      /* โหมดจำลอง: ใช้ขนาดโลคัล ห้ามใช้ bounding rect (หมุนแล้วสลับแกน) */
-                      const wp = minimapToWorld(lp.x, lp.y, (e.currentTarget as HTMLElement).offsetWidth, (e.currentTarget as HTMLElement).offsetHeight);
-                      g.camLocked = false; g.camX = wp.x; g.camY = wp.y; clampCamera(g);
-                    }} />
-                </div>
-                )}
                 <div className={`font-pixel flex flex-1 items-center justify-center gap-x-2 gap-y-0.5 border-2 border-[#222] bg-[var(--panel)] px-2 py-1 text-sm ${portraitTouch ? 'px-portrait-bossrow flex-nowrap overflow-x-auto overflow-y-hidden' : 'flex-wrap'}`}>
                   <span className="text-[#14639f]">{hud?.scoreBlue ?? 0}</span>
                   <span>{fmtTime(hud?.time ?? 0)}</span>
@@ -16535,6 +16548,15 @@ export default function App() {
               creeps) — only visibility + position + size restored. */}
           {touchLayout && portraitTouch && !training && (
             <div className="pointer-events-auto absolute left-2 top-[82px] z-20 overflow-hidden border-2 border-[#222] bg-[#f4efe1] shadow-[3px_3px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '10px 3px 9px 3px / 3px 9px 3px 10px', width: 'min(90px, 22vw)', height: 'min(90px, 22vw)' }}>
+              <canvas ref={minimapRef} {...minimapHandlers} className="h-full w-full cursor-pointer" aria-label="มินิแมพ แตะเพื่อย้ายกล้อง" />
+            </div>
+          )}
+          {/* Landscape minimap แยกจากแถบบน: อยู่นอกแถบพับได้เสมอ —
+              พับแถบบนแล้วมินิแมพยังเห็น (เหมือนแนวตั้ง) ไม่ทับแถบบน
+              (อยู่ใต้แถบที่เปิด + ใต้แบนเนอร์ประกาศ) ไม่ทับ Quick Buy
+              (อยู่ซ้าย) ไม่ทับจอย/ปุ่มสกิล (อยู่บน) */}
+          {touchLayout && !portraitTouch && !training && (
+            <div className="pointer-events-auto absolute left-2 top-[148px] z-20 overflow-hidden border-2 border-[#222] bg-[#f4efe1] shadow-[3px_3px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '10px 3px 9px 3px / 3px 9px 3px 10px', width: 'min(90px, 22vw)', height: 'min(90px, 22vw)' }}>
               <canvas ref={minimapRef} {...minimapHandlers} className="h-full w-full cursor-pointer" aria-label="มินิแมพ แตะเพื่อย้ายกล้อง" />
             </div>
           )}
@@ -16944,10 +16966,10 @@ export default function App() {
             {heroChoice === 'archer' ? <Crosshair size={34} /> : <Sword size={34} />}
           </button>
           <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
-                    onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; } }}
-                    onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                    onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                    onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                    onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; g.turretHold = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1; } }}
+                    onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                    onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                    onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     className="px-turret-btn keep-round flex h-[44px] w-[44px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                     <TowerControl size={22} />
                   </button>
@@ -17165,10 +17187,10 @@ export default function App() {
                     ชิดขอบขวา ไม่ทับ R (ขอบล่าง R = bottom 104, ปุ่มนี้จบที่ bottom 104 พอดี)
                     ไม่ทับ Recall (อยู่ล่างซ้ายของปุ่มนี้) และไม่ทับ E/Q/W */}
                 <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
-                  onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; } }}
-                  onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                  onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                  onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                  onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; g.turretHold = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1; } }}
+                  onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                  onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                  onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                   className="px-turret-btn keep-round absolute bottom-[60px] right-[6px] flex h-[44px] w-[44px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                   <TowerControl size={22} />
                 </button>
@@ -17328,10 +17350,10 @@ export default function App() {
                     {heroChoice === 'archer' ? <Crosshair size={24} /> : <Sword size={24} />}
                   </button>
 <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
-                    onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; } }}
-                    onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                    onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                    onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                    onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; g.turretHold = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1; } }}
+                    onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                    onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                    onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     className="px-turret-btn keep-round flex h-[44px] w-[44px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                     <TowerControl size={22} />
                   </button>
