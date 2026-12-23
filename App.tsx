@@ -7,7 +7,7 @@ import './index.css';
 import {
   Sword, Crosshair, Sparkles, Shield, Wind, Flame, Heart, Coins,
   Volume2, VolumeX, Lock, LockOpen, Play, RotateCcw, Trophy, Skull,
-  ShoppingBag, X, Target, Home, Swords, Hammer, Zap, Ghost, HeartPulse,
+  ShoppingBag, X, Target, Home, Swords, Settings, Hammer, Zap, Ghost, HeartPulse,
   ShieldHalf, Gem, Shirt, Droplets, Footprints, Hourglass, Axe, ListOrdered, Waves, Radio, Scissors, Stamp, TowerControl,
   type LucideIcon,
 } from 'lucide-react';
@@ -919,7 +919,7 @@ function resolveWallCollision(u: Unit) {
       const a = Math.atan2(w.y2 - w.y1, w.x2 - w.x1) + Math.PI / 2;
       nx = Math.cos(a); ny = Math.sin(a);
     } else { nx /= nl; ny /= nl; }
-    u.x = cx + nx * min; u.y = cy + ny * min;
+    const pushOut = Math.min(min - d, 16); u.x += nx * pushOut; u.y += ny * pushOut;
   }
 }
 /* ===== A* pathfinding อ้อมกำแพงหิน (กริด 64px, สร้างครั้งเดียว) ===== */
@@ -2851,7 +2851,7 @@ function updatePlayerAttack(g: G, p: Unit, dt: number, canChase: boolean) {
     p.facing = Math.atan2(target.y - p.y, target.x - p.x);
     faceDirFromDx(p, target.x - p.x);
     if (p.atkTimer <= 0) { basicAttack(g, p, target); if (!turretHold) g.attackTapFiredSeq = tapSeq; }
-  } else moveToward(p, target.x, target.y, dt);
+  } else { const cd = dist(p.x, p.y, target.x, target.y) || 1, stop = Math.max(36, p.range * 0.8); moveToward(p, target.x + (p.x - target.x) / cd * stop, target.y + (p.y - target.y) / cd * stop, dt); }
 }
 function enemiesOf(g: G, u: Unit): Unit[] {
   return g.units.filter(e => !e.dead && e.team !== u.team && (u.team === 'neutral' ? e.team !== 'neutral' : true));
@@ -2913,20 +2913,20 @@ function moveToward(u: Unit, tx: number, ty: number, dt: number, speedScale = 1)
      ครีปป่า/คลิกเดินของผู้เล่น) ไม่เดินชนกำแพงค้าง เส้นตรงโล่งเมื่อไหร่
      ทิ้ง path ทันที คำนวณ path ใหม่ไม่ถี่กว่าทุก ~0.9 วิต่อตัว */
   if (wallsActive && !isStructure(u)) {
-    u.pathT = Math.max(0, (u.pathT ?? 0) - dt);
+    u.pathT = Math.max(-2, (u.pathT ?? 0) - dt); /* ติดลบได้ = ถึงรอบคำนวณเส้นทางใหม่ตอนยังโดนกำแพงบัง */
     if (!losBlocked(u.x, u.y, tx, ty, 42)) {
       u.pathPts = undefined;
     } else {
       const targetMoved = u.pathTx === undefined
         || dist(tx, ty, u.pathTx, u.pathTy ?? 0) > 190;
-      if ((!u.pathPts || targetMoved) && (u.pathT ?? 0) <= 0) {
+      if (((!u.pathPts || targetMoved || (u.pathI ?? 0) >= u.pathPts.length) && (u.pathT ?? 0) <= 0) || (u.pathT ?? 0) <= -0.9) {
         u.pathPts = findWallPath(u.x, u.y, tx, ty) ?? undefined;
         u.pathI = 0; u.pathTx = tx; u.pathTy = ty;
         u.pathT = 0.9 + (u.id % 5) * 0.13;
       }
       if (u.pathPts) {
         while ((u.pathI ?? 0) < u.pathPts.length
-          && dist(u.x, u.y, u.pathPts[u.pathI ?? 0][0], u.pathPts[u.pathI ?? 0][1]) < 36) {
+          && dist(u.x, u.y, u.pathPts[u.pathI ?? 0][0], u.pathPts[u.pathI ?? 0][1]) < 52) {
           u.pathI = (u.pathI ?? 0) + 1;
         }
         const wp = u.pathPts[u.pathI ?? 0];
@@ -4980,7 +4980,7 @@ function engage(g: G, u: Unit, target: Unit, dt: number) {
     if (d <= u.range + target.radius * 0.7 + 6 && u.atkTimer <= 0) basicAttack(g, u, target);
     return;
   }
-  if (d > u.range + target.radius * 0.7 || walled) moveToward(u, target.x, target.y, dt);
+  if (d > u.range + target.radius * 0.7 || walled) { const cd = d || 1, stop = Math.max(36, u.range * 0.8); moveToward(u, target.x + (u.x - target.x) / cd * stop, target.y + (u.y - target.y) / cd * stop, dt); }
   else if (u.range > 200 && d < keep * 0.55 && target.isHero && target.range <= 200) {
     const away = Math.atan2(u.y - target.y, u.x - target.x);
     moveToward(u, u.x + Math.cos(away) * 130, u.y + Math.sin(away) * 130, dt);
@@ -5834,7 +5834,7 @@ function updateGame(g: G, dt: number, input: Input) {
   for (let i = 0; i < alive.length; i++) for (let j = i + 1; j < alive.length; j++) {
     const a = alive[i], b = alive[j], d = dist(a.x, a.y, b.x, b.y), min = a.radius + b.radius - 6;
     if (d > 0.01 && d < min) {
-      const push = (min - d) / 2, ang = Math.atan2(b.y - a.y, b.x - a.x);
+      const push = Math.min((min - d) / 2, 5), ang = Math.atan2(b.y - a.y, b.x - a.x);
       a.x -= Math.cos(ang) * push; a.y -= Math.sin(ang) * push;
       b.x += Math.cos(ang) * push; b.y += Math.sin(ang) * push;
     }
@@ -13544,6 +13544,20 @@ export default function App() {
   /* ระดับเสียงเพลง 0 / 20 / 40 / 60 / 80 / 100% — เริ่มที่ 20% เพราะเดิมดังเกิน */
   const [musicVol, setMusicVol] = useState(0.2);
   const cycleMusicVol = () => setMusicVol(v => v >= 1 ? 0 : Math.round((v + 0.2) * 10) / 10);
+
+  /* ===== ตั้งค่าเกม (ปุ่มเฟืองขวาบนในเกม) — มุมมองตัวละคร / ตำแหน่ง+ขนาดปุ่มเดินและปุ่มสกิล / เสียงเพลง =====
+     ค่าทั้งหมดเป็น session-only (รีเฟรชแล้วกลับค่าเริ่มต้น) และแตะเฉพาะระบบตั้งค่านี้เท่านั้น */
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [viewScale, setViewScale] = useState(1);
+  const viewScaleRef = useRef(1);
+  useEffect(() => { viewScaleRef.current = viewScale; }, [viewScale]);
+  const [joyScale, setJoyScale] = useState(1);
+  const [joyDX, setJoyDX] = useState(0);
+  const [joyDY, setJoyDY] = useState(0);
+  const [skillScale, setSkillScale] = useState(1);
+  const [skillDX, setSkillDX] = useState(0);
+  const [skillDY, setSkillDY] = useState(0);
+  const resetSettings = () => { setViewScale(1); setJoyScale(1); setJoyDX(0); setJoyDY(0); setSkillScale(1); setSkillDX(0); setSkillDY(0); };
   useEffect(() => { audioRef.current.setMusicMuted(muted); audioRef.current.setMusicVolume(musicVol); }, [muted, musicVol]);
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const [upgradeFlash, setUpgradeFlash] = useState(-1); /* skill slot just upgraded via HUD + */
@@ -14938,9 +14952,10 @@ export default function App() {
          heroes / text stay readable without shrinking to portrait scale. */
       const landscapePhoneZoom = w > h && w <= 950 && w >= 320
         && window.matchMedia('(pointer: coarse)').matches;
-      g.zoom = landscapePhoneZoom
+      /* ตั้งค่ามุมมองขนาดตัวละคร: คูณซูมกล้องด้วย viewScale (ค่าเริ่มต้น 1) */
+      g.zoom = (landscapePhoneZoom
         ? clamp(Math.min(w / 1150, h / 600), 0.45, 0.82)
-        : clamp(Math.min(w / 1280, h / 720), 0.36, 0.82);
+        : clamp(Math.min(w / 1280, h / 720), 0.36, 0.82)) * viewScaleRef.current;
       /* mouse screen -> mouseWorldX/Y every frame (camera moves under a
          still mouse); a held skill's aim follows the mouse */
       if (inputRef.current.hasMouse) {
@@ -15925,11 +15940,6 @@ export default function App() {
                 className="flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-[#222] bg-[#fffdf4] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                 {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
               </button>
-              <button aria-label="เพิ่มลดเสียงเพลง" title="แตะเพื่อเพิ่มเสียงเพลงทีละ 20% ครบ 100% แล้ววนกลับ 0%"
-                onClick={() => { audioRef.current.unlock(); cycleMusicVol(); }}
-                className="num flex h-[44px] min-w-[64px] items-center justify-center rounded-full border-2 border-[#222] bg-[#fffdf4] px-2 text-xs font-extrabold text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
-                เพลง {Math.round(musicVol * 100)}%
-              </button>
             </div>
           <canvas ref={titleCanvasRef} className="absolute inset-0" />
           <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(900px 520px at 50% 38%, transparent 42%, rgba(244,239,225,0.55) 100%), linear-gradient(180deg, rgba(244,239,225,0.5), transparent 30%, transparent 64%, rgba(244,239,225,0.75))' }} />
@@ -16509,10 +16519,7 @@ export default function App() {
                 {portraitTouch && <BuffBar hud={hud} circle />}
                 <span className="num flex shrink-0 items-center gap-0.5 text-xs font-bold text-[#9a6200]"><Coins size={13} />{hud?.gold ?? 0}</span>
                 <button aria-label="ร้านค้า" onClick={() => { setBoardOpen(false); setShopOpen(v => !v); }} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--panel)]"><ShoppingBag size={19} /></button>
-                <button aria-label="เพิ่มลดเสียงเพลง" title="แตะเพื่อเพิ่มเสียงเพลงทีละ 20% ครบ 100% แล้ววนกลับ 0%" onClick={() => cycleMusicVol()}
-                  className="num flex h-10 shrink-0 items-center justify-center gap-0.5 bg-[var(--panel)] px-2 text-[11px] font-extrabold">
-                  {musicVol <= 0 || muted ? <VolumeX size={15} /> : <Volume2 size={15} />} {Math.round(musicVol * 100)}%
-                </button>
+                <button aria-label="ตั้งค่า" title="ตั้งค่าเกม" onClick={() => setSettingsOpen(true)} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--panel)]"><Settings size={19} /></button>
                 <button aria-label="เมนูสกอร์บอร์ด" onClick={() => { setShopOpen(false); setBoardOpen(v => !v); }} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--panel)]"><ListOrdered size={19} /></button>
               </div>
               <div className="px-top-second mt-1.5 flex items-center gap-1.5">
@@ -16544,6 +16551,7 @@ export default function App() {
               className="absolute left-2 top-2 z-30 flex h-10 items-center gap-1 whitespace-nowrap border-2 border-[#222] bg-[#fffdf4] px-2 text-[11px] font-extrabold leading-none text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.55)] active:scale-95">
               <span aria-hidden>▲</span> แถบบน
             </button>
+            <button type="button" aria-label="ตั้งค่า" title="ตั้งค่าเกม" onClick={() => setSettingsOpen(true)} className="absolute right-2 top-2 z-30 flex h-10 w-10 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.5)] transition active:scale-90"><Settings size={19} /></button>
           )}
           {/* Portrait minimap, restored: top-left, directly below the
               score/time bar, 90x90 (22vw) with a thin ink frame. It sits
@@ -16665,16 +16673,13 @@ export default function App() {
             <button aria-label="เสียง" onClick={() => setMuted(v => !v)} className="bg-[var(--panel)] p-2 transition hover:bg-[#fff3c4]">
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
-            <button aria-label="เพิ่มลดเสียงเพลง" title="แตะเพื่อเพิ่มเสียงเพลงทีละ 20% ครบ 100% แล้ววนกลับ 0%" onClick={() => cycleMusicVol()}
-              className="num bg-[var(--panel)] px-2 py-1.5 text-xs font-extrabold transition hover:bg-[#fff3c4]">
-              เพลง {Math.round(musicVol * 100)}%
-            </button>
             {mpRef.current.role !== 'bot' && (
               <button onClick={() => leaveRoom(true)}
                 className="bg-[#ffb3ab] px-2.5 py-1.5 text-sm font-extrabold text-[#7a1020] transition hover:bg-[#ff9d94]">
                 ออกห้อง
               </button>
             )}
+            <button aria-label="ตั้งค่า" title="ตั้งค่าเกม" onClick={() => setSettingsOpen(true)} className="bg-[var(--panel)] p-2 transition hover:bg-[#fff3c4]"><Settings size={18} /></button>
             <button aria-label="กลับเมนู" onClick={() => {
               if (mpRef.current.role !== 'bot') leaveRoom(true);
               else { gameRef.current = null; setMpConn(''); setTraining(false); setScreen(training ? 'title' : 'menu'); }
@@ -16683,6 +16688,81 @@ export default function App() {
               <Home size={18} />
             </button>
           </div>)}
+
+
+          {/* ===== หน้าตั้งค่าเกม (ปุ่มเฟืองขวาบน) — เกมยังเล่นต่อด้านหลัง ไม่หยุดเวลา ===== */}
+          {settingsOpen && (
+            <div className="absolute inset-0 z-[95] flex items-center justify-center bg-[rgba(34,32,28,0.55)] p-3" onPointerDown={e => e.stopPropagation()}>
+              <div className="max-h-[92%] w-[min(440px,94vw)] overflow-y-auto border-2 border-[#222] bg-[#fffdf4] p-4 shadow-[5px_5px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '18px 6px 20px 6px / 6px 20px 6px 18px' }}>
+                <div className="flex items-center justify-between">
+                  <div className="text-xl font-extrabold">⚙️ ตั้งค่าเกม</div>
+                  <button aria-label="ปิดตั้งค่า" onClick={() => setSettingsOpen(false)} className="flex h-9 w-9 items-center justify-center border-2 border-[#222] bg-[#ffb3ab] transition active:scale-90"><X size={18} /></button>
+                </div>
+                <div className="mt-1 text-xs font-bold text-[var(--muted)]">เกมยังเล่นต่อด้านหลัง ปรับแล้วเห็นผลทันที</div>
+
+                <div className="mt-4 border-2 border-[#222] bg-[#fbf7ea] p-3">
+                  <div className="text-base font-extrabold">👁️ มุมมองขนาดของตัวละคร</div>
+                  <div className="mt-2 space-y-2">
+              <label className="block">
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดตัวละครผู้เล่น</span><span className="num">{Math.round(viewScale * 100)}%</span></span>
+                <input type="range" min={0.7} max={1.5} step={0.05} value={{Math.round(viewScale * 100)}%} onChange={e => setViewScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+              </label>
+                  </div>
+                  <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">100% = ขนาดเดิม · ต่ำกว่า = เห็นสนามกว้างขึ้น · สูงกว่า = ตัวละครใหญ่ขึ้น</div>
+                </div>
+
+                <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
+                  <div className="text-base font-extrabold">🕹️ ปุ่มเดิน (จอยสติ๊ก)</div>
+                  <div className="mt-2 space-y-2">
+              <label className="block">
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดปุ่มเดิน</span><span className="num">{Math.round(joyScale * 100)}%</span></span>
+                <input type="range" min={0.7} max={1.5} step={0.05} value={{Math.round(joyScale * 100)}%} onChange={e => setJoyScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+              </label>              <label className="block">
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มเดิน ซ้าย ↔ ขวา</span><span className="num">{joyDX}px</span></span>
+                <input type="range" min={-120} max={120} step={5} value={{joyDX}px} onChange={e => setJoyDX(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+              </label>              <label className="block">
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มเดิน ขึ้น ↕ ลง</span><span className="num">{joyDY}px</span></span>
+                <input type="range" min={-120} max={120} step={5} value={{joyDY}px} onChange={e => setJoyDY(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+              </label>
+                  </div>
+                  <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">ค่าบวก = ขวา / ลง · ค่าลบ = ซ้าย / ขึ้น</div>
+                </div>
+
+                <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
+                  <div className="text-base font-extrabold">⚔️ ปุ่มสกิล (Q W E R + โจมตี + Recall)</div>
+                  <div className="mt-2 space-y-2">
+              <label className="block">
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดปุ่มสกิล</span><span className="num">{Math.round(skillScale * 100)}%</span></span>
+                <input type="range" min={0.7} max={1.5} step={0.05} value={{Math.round(skillScale * 100)}%} onChange={e => setSkillScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+              </label>              <label className="block">
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ซ้าย ↔ ขวา</span><span className="num">{skillDX}px</span></span>
+                <input type="range" min={-120} max={120} step={5} value={{skillDX}px} onChange={e => setSkillDX(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+              </label>              <label className="block">
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ขึ้น ↕ ลง</span><span className="num">{skillDY}px</span></span>
+                <input type="range" min={-120} max={120} step={5} value={{skillDY}px} onChange={e => setSkillDY(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+              </label>
+                  </div>
+                  <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">ปุ่มสกิลทั้งกลุ่มขยับไปด้วยกัน ทั้งแนวตั้งและแนวนอน</div>
+                </div>
+
+                <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
+                  <div className="text-base font-extrabold">🎵 เสียงเพลงของเกม</div>
+                  <div className="mt-2 flex items-center justify-center gap-2">
+                    <button aria-label="ลดเสียงเพลง" onClick={() => setMusicVol(v => Math.max(0, Math.round((v - 0.2) * 10) / 10))} className="flex h-11 w-11 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-xl font-extrabold transition active:scale-90">−</button>
+                    <span className="num min-w-[72px] text-center text-lg font-extrabold">{musicVol <= 0 || muted ? '🔇' : '🔊'} {Math.round(musicVol * 100)}%</span>
+                    <button aria-label="เพิ่มเสียงเพลง" onClick={() => cycleMusicVol()} className="flex h-11 w-11 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-xl font-extrabold transition active:scale-90">+</button>
+                    <button aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'} onClick={() => setMuted(v => !v)} className="flex h-11 items-center justify-center gap-1 border-2 border-[#222] bg-[#ffd60a] px-3 text-sm font-extrabold transition active:scale-90">{muted ? <VolumeX size={16} /> : <Volume2 size={16} />} {muted ? 'เปิดเสียง' : 'ปิดเสียง'}</button>
+                  </div>
+                  <div className="mt-1 text-center text-[11px] font-bold text-[var(--muted)]">แตะ + − ทีละ 20% · เพิ่มครบ 100% แล้วจะวนกลับ 0%</div>
+                </div>
+
+                <div className="mt-4 flex gap-2">
+                  <button onClick={resetSettings} className="flex-1 border-2 border-[#222] bg-[#fffdf4] px-3 py-2.5 text-base font-extrabold transition active:scale-95">รีเซ็ตค่าเริ่มต้น</button>
+                  <button onClick={() => setSettingsOpen(false)} className="flex-1 border-2 border-[#222] bg-[#ffd60a] px-3 py-2.5 text-base font-extrabold transition active:scale-95">ปิด</button>
+                </div>
+              </div>
+            </div>
+          )}
 
           {hud?.announce && !hud.over && !hud.dead && (
             <div key={hud.announce} className={`px-banner-fade pointer-events-none absolute left-1/2 ${portraitTouch ? 'top-[186px]' : touchLayout ? 'top-[104px]' : 'top-[188px]'} z-30 max-w-[92vw] -translate-x-1/2 border-2 border-[#222] bg-[#fff3c4] text-center font-extrabold text-[#22201c] shadow-[4px_4px_0_rgba(70,64,52,0.55)]`} style={{ borderRadius: '255px 14px 225px 14px / 14px 225px 14px 255px', fontSize: 12, padding: '6px 10px', lineHeight: 1.35, whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
@@ -16707,7 +16787,7 @@ export default function App() {
           )}
 
           {training && (
-            <div className={`px-train-wrap absolute left-2 z-20 w-[min(276px,90vw)] sm:left-3 ${isLandscapePhone ? 'top-[62px] w-[min(232px,46vw)]' : touchLayout ? 'top-[108px]' : 'top-14 sm:top-16'}`}>
+            <div className={`px-train-wrap absolute left-2 z-20 w-[min(248px,88vw)] sm:left-3 ${isLandscapePhone ? 'top-[62px] w-[min(220px,44vw)]' : touchLayout ? 'top-[108px]' : 'top-14 sm:top-16'}`}>
               <div className="mb-1 flex flex-wrap items-center gap-1">
                 <span className="border-2 border-[#222] bg-[#22201c] px-2 py-1 text-xs font-extrabold text-[#ffd60a] shadow-[2px_2px_0_rgba(70,64,52,0.55)]">
                   โหมดปัจจุบัน: {gameMode} · {MODE_INFO[gameMode].mapName}
@@ -16734,13 +16814,13 @@ export default function App() {
 
                 <div ref={trainScrollRef}
                   onScroll={updateTrainScrollState}
-                  className="px-panel px-train-panel px-train-scroll max-h-[78dvh] min-h-0 min-w-0 flex-1 overflow-y-auto p-2 text-[12px] [@media(min-width:821px)]:max-h-[80dvh]"
+                  className="px-panel px-train-panel px-train-scroll max-h-[calc(100dvh-140px)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-2 text-[12px] [@media(min-width:821px)]:max-h-[80dvh]"
                   style={{ touchAction: 'pan-y', overscrollBehavior: 'contain', paddingBottom: 24 }}
                   onPointerDown={e => e.stopPropagation()}
                   onTouchStart={e => e.stopPropagation()}
                   onWheel={e => e.stopPropagation()}>
                   <div className="font-bold">เปลี่ยนฮีโร่ผู้เล่น</div>
-                  <div className="mt-1 grid grid-cols-4 gap-1">
+                  <div className="mt-1 grid ${touchLayout ? 'grid-cols-3' : 'grid-cols-4'} gap-1">
                     {(Object.keys(HERO_INFO) as HeroKind[]).map(kind => (
                       <button key={kind} title={HERO_INFO[kind].name}
                         onClick={() => trainAction((g, p) => {
@@ -16760,17 +16840,17 @@ export default function App() {
                           setHeroChoice(kind);
                           burst(g, nu.x, nu.y - 60, HERO_INFO[kind].accent, 30, 240, 4);
                         })}
-                        className={`px-1 py-1.5 text-[11px] font-bold leading-tight ${heroChoice === kind ? 'bg-[#ffd60a]' : 'bg-white/70'}`}>
+                        className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap px-1 py-1.5 text-[11px] font-bold leading-tight ${heroChoice === kind ? 'bg-[#ffd60a]' : 'bg-white/70'}`}>
                         {HERO_INFO[kind].en.split(' ')[0]}
                       </button>
                     ))}
                   </div>
 
                   <div className="mt-3 font-bold">เสกบอทศัตรู</div>
-                  <div className="mt-1 grid grid-cols-4 gap-1">
+                  <div className="mt-1 grid ${touchLayout ? 'grid-cols-3' : 'grid-cols-4'} gap-1">
                     {(Object.keys(HERO_INFO) as HeroKind[]).map(kind => (
                       <button key={kind} title={HERO_INFO[kind].name} onClick={() => setSpawnKind(kind)}
-                        className={`px-1 py-1.5 text-[11px] font-bold leading-tight ${spawnKind === kind ? 'bg-[#ffb3ab]' : 'bg-white/70'}`}>
+                        className={`min-w-0 overflow-hidden text-ellipsis whitespace-nowrap px-1 py-1.5 text-[11px] font-bold leading-tight ${spawnKind === kind ? 'bg-[#ffb3ab]' : 'bg-white/70'}`}>
                         {HERO_INFO[kind].en.split(' ')[0]}
                       </button>
                     ))}
@@ -16926,19 +17006,19 @@ export default function App() {
                 {/* ▲▼ arrows: OUTSIDE the panel list on its right edge (never
                     over a hero/spawn button), 44px+ targets, hold to repeat,
                     disabled/dimmed at both ends */}
-                <div className="z-10 flex w-14 shrink-0 flex-col items-center gap-1 bg-[var(--surface)] py-0.5 sm:w-16" style={{ flexShrink: 0, height: '100%', position: 'sticky', top: 0 }}
+                <div className="z-10 flex w-11 shrink-0 flex-col items-center gap-1 bg-[var(--surface)] py-0.5 sm:w-12" style={{ flexShrink: 0, height: '100%', position: 'sticky', top: 0 }}
                   onPointerDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}>
                   <button type="button" aria-label="เลื่อนแผงฝึกขึ้น" disabled={!trainScroll.top}
                     onPointerDown={e => startTrainHold(-1, e)}
                     onPointerUp={() => stopTrainHold()} onPointerCancel={() => stopTrainHold()} onPointerLeave={() => stopTrainHold()}
                     style={{ touchAction: 'manipulation' }}
-                    className="flex h-[52px] w-[52px] shrink-0 items-center justify-center border-2 border-[#222] bg-[#7ce7ff] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▲</button>
+                    className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#7ce7ff] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▲</button>
                   <div className="min-h-0 flex-1" />
                   <button type="button" aria-label="เลื่อนแผงฝึกลง" disabled={!trainScroll.bottom}
                     onPointerDown={e => startTrainHold(1, e)}
                     onPointerUp={() => stopTrainHold()} onPointerCancel={() => stopTrainHold()} onPointerLeave={() => stopTrainHold()}
                     style={{ touchAction: 'manipulation' }}
-                    className="flex h-[52px] w-[52px] shrink-0 items-center justify-center border-2 border-[#222] bg-[#7ce7ff] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▼</button>
+                    className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#7ce7ff] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▼</button>
                 </div>
                 </div>
               )}
@@ -17039,7 +17119,7 @@ export default function App() {
             )}
             {/* pt-8 reserves the band above the frames for the "+" upgrade
                 buttons, so they never overlap the skill buttons or HP bar */}
-            <div className={showPortraitLayout ? 'flex flex-wrap items-end justify-end gap-2 pt-8' : 'flex items-end justify-center gap-2 pt-8 sm:gap-2.5 [@media(max-height:500px)]:pt-7'}>
+            <div className={showPortraitLayout ? 'flex flex-wrap items-end justify-end gap-2 pt-8' : 'flex items-end justify-center gap-2 pt-8 sm:gap-2.5 [@media(max-height:500px)]:pt-7'} style={{ transform: `translate(${skillDX}px, ${skillDY}px) scale(${skillScale})`, transformOrigin: 'bottom center' }}>
               {/* Recall (PC): ปุ่มข้างสกิล กด B ก็ได้ — ร่าย 3 วิ คูลดาวน์ 60 วิ แสดงตัวเลขบนปุ่ม */}
               <div className="relative shrink-0">
                 <button aria-label={`Recall วาร์ปกลับฐาน ${(hud?.recallCd ?? 0) > 0 && (hud?.recallT ?? 0) <= 0 ? `คูลดาวน์ ${Math.ceil(hud?.recallCd ?? 0)} วินาที` : 'พร้อมใช้'}`}
@@ -17158,13 +17238,13 @@ export default function App() {
                   );
                 })}
               </div>
-              <div {...joyHandlers} className="px-joy pointer-events-auto absolute bottom-0 left-0 flex h-[104px] w-[104px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[rgba(251,247,234,0.45)] shadow-[3px_3px_0_rgba(70,64,52,0.55)]">
+              <div {...joyHandlers} className="px-joy pointer-events-auto absolute bottom-0 left-0 flex h-[104px] w-[104px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[rgba(251,247,234,0.45)] shadow-[3px_3px_0_rgba(70,64,52,0.55)]" style={{ transform: `translate(${joyDX}px, ${joyDY}px) scale(${joyScale})`, transformOrigin: 'bottom left' }}>
                 <div className="px-joy-knob flex h-14 w-14 items-center justify-center rounded-full border-2 border-[#222]/60 bg-[rgba(251,247,234,0.85)]"
                   style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}>
                   <div className="h-5 w-5 rounded-full bg-[#22201c]/70" />
                 </div>
               </div>
-              <div className="absolute bottom-2 right-2 h-[196px] w-[188px]">
+              <div className="absolute bottom-2 right-2 h-[196px] w-[188px]" style={{ transform: `translate(${skillDX}px, ${skillDY}px) scale(${skillScale})`, transformOrigin: 'bottom right' }}>
                 <button aria-label={`Recall วาร์ปกลับฐาน ${(hud?.recallCd ?? 0) > 0 && (hud?.recallT ?? 0) <= 0 ? `คูลดาวน์ ${Math.ceil(hud?.recallCd ?? 0)} วินาที` : 'พร้อมใช้'}`}
                   title="Recall — วาร์ปกลับจุดเกิด (ร่าย 3 วิ)"
                   onPointerDown={e => { e.preventDefault(); doRecall(); }}
@@ -17267,13 +17347,13 @@ export default function App() {
               })}
             </div>
             <div className={`flex items-end justify-between gap-2 ${portraitTouch ? 'hidden' : ''}`}>
-              <div {...joyHandlers} className={`px-joy pointer-events-auto relative flex shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[rgba(251,247,234,0.45)] shadow-[3px_3px_0_rgba(70,64,52,0.55)] ${isLandscapePhone ? 'h-[88px] w-[88px]' : 'h-[112px] w-[112px]'}`}>
+              <div {...joyHandlers} className={`px-joy pointer-events-auto relative flex shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[rgba(251,247,234,0.45)] shadow-[3px_3px_0_rgba(70,64,52,0.55)] ${isLandscapePhone ? 'h-[88px] w-[88px]' : 'h-[112px] w-[112px]'}`} style={{ transform: `translate(${joyDX}px, ${joyDY}px) scale(${joyScale})`, transformOrigin: 'bottom left' }}>
                 <div className="px-joy-knob flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#222]/60 bg-[rgba(251,247,234,0.85)]"
                   style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}>
                   <div className="h-6 w-6 rounded-full bg-[#22201c]/70" />
                 </div>
               </div>
-              <div className={isLandscapePhone ? 'pointer-events-auto flex min-w-0 flex-1 items-end gap-2' : 'pointer-events-auto min-w-0 flex-1'}>
+              <div className={isLandscapePhone ? 'pointer-events-auto flex min-w-0 flex-1 items-end gap-2' : 'pointer-events-auto min-w-0 flex-1'} style={{ transform: `translate(${skillDX}px, ${skillDY}px) scale(${skillScale})`, transformOrigin: 'bottom right' }}>
                 <div className={isLandscapePhone ? 'px-skill-row grid flex-1 grid-cols-4 gap-1.5' : 'px-skill-row grid grid-cols-4 gap-1.5'}>
                   {[0, 1, 2, 3].map(i => {
                     const cd = hud?.cds[i] ?? 0;
@@ -17493,7 +17573,7 @@ export default function App() {
             {/* Shop panel starts BELOW the top HUD (level/HP/mana/gold/minimap/time
                 strip, ~122px tall on touch) so its header + category bar can
                 never hide under the HUD again. Desktop: below the top-right bar. */}
-            <div className={touchLayout ? 'px-panel px-shop-panel pop-in pointer-events-auto absolute inset-x-0 top-[124px] z-[70] flex max-h-[68dvh] w-full flex-col p-1.5' : 'px-panel px-shop-panel pop-in pointer-events-auto absolute right-2 top-[76px] z-[70] flex max-h-[75dvh] w-[min(360px,92vw)] flex-col p-2.5 sm:right-3'} style={touchLayout ? { borderRadius: '0 0 28px 28px', touchAction: 'auto', display: 'flex', flexDirection: 'column', maxHeight: '75dvh', marginBottom: 8 } : { touchAction: 'auto', display: 'flex', flexDirection: 'column', maxHeight: '75dvh', marginBottom: 8 }}
+            <div className={touchLayout ? 'px-panel px-shop-panel pop-in pointer-events-auto absolute inset-x-0 top-[124px] z-[70] flex max-h-[calc(100dvh-132px)] w-full flex-col overflow-x-hidden p-1.5' : 'px-panel px-shop-panel pop-in pointer-events-auto absolute right-2 top-[76px] z-[70] flex max-h-[75dvh] w-[min(360px,92vw)] flex-col p-2.5 sm:right-3'} style={touchLayout ? { borderRadius: '0 0 28px 28px', touchAction: 'auto', display: 'flex', flexDirection: 'column', maxHeight: '75dvh', marginBottom: 8 } : { touchAction: 'auto', display: 'flex', flexDirection: 'column', maxHeight: '75dvh', marginBottom: 8 }}
               onPointerDown={e => e.stopPropagation()}
               onPointerMove={e => e.stopPropagation()}
               onWheel={e => e.stopPropagation()}
@@ -17515,7 +17595,7 @@ export default function App() {
               <div className="mt-1.5 flex shrink-0 items-center gap-1 border-2 border-[#222] bg-[#fbf7ea] p-1 shadow-[2px_2px_0_rgba(70,64,52,0.45)]" style={{ flexShrink: 0 }}>
                 <button type="button" aria-label="เลื่อนแถบไปทางซ้าย"
                   onClick={() => scrollShopCats(-1)}
-                  className="px-shop-arrow flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&lt;</button>
+                  className="px-shop-arrow flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&lt;</button>
                 <div ref={shopCatRef} className="px-shop-cats flex min-w-0 flex-1 flex-nowrap gap-1.5 overflow-x-auto overflow-y-hidden scroll-px-2 py-0.5"
                   style={{ display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', overscrollBehaviorX: 'contain', WebkitOverflowScrolling: 'touch' }}>
                   {ITEM_CATS.map(cat => (
@@ -17535,14 +17615,14 @@ export default function App() {
                         window.setTimeout(updateShopScrollState, 60);
                       }}
                       style={{ flexShrink: 0, minWidth: 'max-content' }}
-                      className={`min-h-[32px] shrink-0 whitespace-nowrap rounded-lg px-2 py-1 text-[11px] transition active:scale-95 ${shopCat === cat ? 'bg-[#22201c] font-extrabold text-[#ffd60a] outline outline-2 outline-[#c07f00]' : 'border border-[#222]/40 bg-white font-bold text-[#22201c] hover:bg-[#fdf3d0]'}`}>
+                      className={`min-h-[28px] shrink-0 whitespace-nowrap rounded-lg px-1.5 py-1 text-[10px] transition active:scale-95 ${shopCat === cat ? 'bg-[#22201c] font-extrabold text-[#ffd60a] outline outline-2 outline-[#c07f00]' : 'border border-[#222]/40 bg-white font-bold text-[#22201c] hover:bg-[#fdf3d0]'}`}>
                       {cat} ({shopTabCount(cat)})
                     </button>
                   ))}
                 </div>
                 <button type="button" aria-label="เลื่อนแถบไปทางขวา"
                   onClick={() => scrollShopCats(1)}
-                  className="px-shop-arrow flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&gt;</button>
+                  className="px-shop-arrow flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&gt;</button>
               </div>
               {/* ช่องค้นหาไอเทมด้วยชื่อ (ค้นจากไอเทมทั้งหมด) + ปุ่มล้าง */}
               <div className="mt-1.5 flex shrink-0 items-center gap-1.5" style={{ flexShrink: 0 }}>
@@ -17617,7 +17697,7 @@ export default function App() {
                       <button type="button"
                         disabled={owned ? !item.active : !afford}
                         onClick={() => { if (owned && item.active) { const g = gameRef.current; if (g) useActiveItem(g, playerOf(g), idx); } else if (mpRef.current.role === 'guest') queueAction('buy', idx); else { const g = gameRef.current; if (g) buyItem(g, playerOf(g), idx); } }}
-                        className={`relative z-10 h-11 w-[80px] shrink-0 border-2 border-[#222] px-1 text-xs font-extrabold leading-tight transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${owned && item.active ? 'bg-[#7ce7ff] text-[#123a5e]' : owned ? 'bg-[rgba(61,220,132,0.35)] text-[#1e8a4c]' : afford ? 'bg-[#ffd60a] text-[#22201c]' : 'bg-[#d8d2c4] text-[#6f6450]'}`}>
+                        className={`relative z-10 h-10 w-[64px] shrink-0 border-2 border-[#222] px-1 text-xs font-extrabold leading-tight transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${owned && item.active ? 'bg-[#7ce7ff] text-[#123a5e]' : owned ? 'bg-[rgba(61,220,132,0.35)] text-[#1e8a4c]' : afford ? 'bg-[#ffd60a] text-[#22201c]' : 'bg-[#d8d2c4] text-[#6f6450]'}`}>
                         {owned && item.active ? 'กดใช้' : owned ? 'มีแล้ว ✓' : afford ? 'ซื้อ' : 'ทองไม่พอ'}
                       </button>
                     </div>
@@ -17629,15 +17709,15 @@ export default function App() {
                 </div>
                 {/* ▲▼ arrows: OUTSIDE the list on its right edge (never over a
                     buy button), 44px+ targets, disabled/dimmed at both ends */}
-                <div className="z-10 flex w-14 shrink-0 flex-col items-center gap-1 bg-[var(--surface)] py-0.5 sm:w-16" style={{ flexShrink: 0, height: '100%', position: 'sticky', top: 0 }}
+                <div className="z-10 flex w-11 shrink-0 flex-col items-center gap-1 bg-[var(--surface)] py-0.5 sm:w-12" style={{ flexShrink: 0, height: '100%', position: 'sticky', top: 0 }}
                   onPointerDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}>
                   <button type="button" aria-label="เลื่อนรายการไอเทมขึ้น" disabled={!shopScroll.canUp}
                     onClick={() => scrollShopItems(-1)}
-                    className="px-shop-arrow flex h-[52px] w-[52px] shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▲</button>
+                    className="px-shop-arrow flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▲</button>
                   <div className="min-h-0 flex-1" />
                   <button type="button" aria-label="เลื่อนรายการไอเทมลง" disabled={!shopScroll.canDown}
                     onClick={() => scrollShopItems(1)}
-                    className="px-shop-arrow flex h-[52px] w-[52px] shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▼</button>
+                    className="px-shop-arrow flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▼</button>
                 </div>
               </div>
             </div></>
@@ -17757,3 +17837,5 @@ export default function App() {
     </div>
   );
 }
+
+
