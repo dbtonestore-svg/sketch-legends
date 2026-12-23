@@ -16705,7 +16705,7 @@ export default function App() {
                   <div className="mt-2 space-y-2">
               <label className="block">
                 <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดตัวละครผู้เล่น</span><span className="num">{Math.round(viewScale * 100)}%</span></span>
-                <input type="range" min={0.7} max={1.5} step={0.05} value={{Math.round(viewScale * 100)}%} onChange={e => setViewScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+                <input type="range" min={0.7} max={1.5} step={0.05} value={viewScale} onChange={e => setViewScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>
                   </div>
                   <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">100% = ขนาดเดิม · ต่ำกว่า = เห็นสนามกว้างขึ้น · สูงกว่า = ตัวละครใหญ่ขึ้น</div>
@@ -16716,13 +16716,13 @@ export default function App() {
                   <div className="mt-2 space-y-2">
               <label className="block">
                 <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดปุ่มเดิน</span><span className="num">{Math.round(joyScale * 100)}%</span></span>
-                <input type="range" min={0.7} max={1.5} step={0.05} value={{Math.round(joyScale * 100)}%} onChange={e => setJoyScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+                <input type="range" min={0.7} max={1.5} step={0.05} value={joyScale} onChange={e => setJoyScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>              <label className="block">
                 <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มเดิน ซ้าย ↔ ขวา</span><span className="num">{joyDX}px</span></span>
-                <input type="range" min={-120} max={120} step={5} value={{joyDX}px} onChange={e => setJoyDX(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+                <input type="range" min={-120} max={120} step={5} value={joyDX} onChange={e => setJoyDX(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>              <label className="block">
                 <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มเดิน ขึ้น ↕ ลง</span><span className="num">{joyDY}px</span></span>
-                <input type="range" min={-120} max={120} step={5} value={{joyDY}px} onChange={e => setJoyDY(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+                <input type="range" min={-120} max={120} step={5} value={joyDY} onChange={e => setJoyDY(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>
                   </div>
                   <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">ค่าบวก = ขวา / ลง · ค่าลบ = ซ้าย / ขึ้น</div>
@@ -16733,13 +16733,13 @@ export default function App() {
                   <div className="mt-2 space-y-2">
               <label className="block">
                 <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดปุ่มสกิล</span><span className="num">{Math.round(skillScale * 100)}%</span></span>
-                <input type="range" min={0.7} max={1.5} step={0.05} value={{Math.round(skillScale * 100)}%} onChange={e => setSkillScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+                <input type="range" min={0.7} max={1.5} step={0.05} value={skillScale} onChange={e => setSkillScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>              <label className="block">
                 <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ซ้าย ↔ ขวา</span><span className="num">{skillDX}px</span></span>
-                <input type="range" min={-120} max={120} step={5} value={{skillDX}px} onChange={e => setSkillDX(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+                <input type="range" min={-120} max={120} step={5} value={skillDX} onChange={e => setSkillDX(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>              <label className="block">
                 <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ขึ้น ↕ ลง</span><span className="num">{skillDY}px</span></span>
-                <input type="range" min={-120} max={120} step={5} value={{skillDY}px} onChange={e => setSkillDY(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
+                <input type="range" min={-120} max={120} step={5} value={skillDY} onChange={e => setSkillDY(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>
                   </div>
                   <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">ปุ่มสกิลทั้งกลุ่มขยับไปด้วยกัน ทั้งแนวตั้งและแนวนอน</div>
