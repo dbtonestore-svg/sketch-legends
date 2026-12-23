@@ -417,13 +417,15 @@ const CAMP_R = 125;
    (บ่อ INKLORD/CRAYLORD วาดด้วย 250x150 / 205x122 แยกอยู่แล้ว) */
 const CAMP_VISUAL_R = 200;
 /* ===== บัฟป่า (jungle buffs) =====
-   INKWELL WARDEN -> บัฟฟ้า 30 วิ: ฟื้นฟูมานา 4% ของ maxMp ต่อวินาที
+   INKWELL WARDEN -> บัฟฟ้า 60 วิ (แย่งกองฝั่งตรงข้าม = 30 วิ): ฟื้นฟูมานา 4% ของ maxMp ต่อวินาที
    EMBER STAMP BRUTE -> บัฟแดง 30 วิ: +15% ดาเมจ และโจมตีติดเผาไหม้
    8 ดาเมจ/วิ นาน 3 วิ (รีเฟรชได้) เก็บซ้ำ = รีเฟรชเป็น 30 วิ
-   ตาย = เสียบัฟทิ้ง ไม่โอนให้ใคร ระยะเวลา 30 วิ คือค่าที่แนะนำ:
+   ตาย = เสียบัฟทิ้ง ไม่โอนให้ใคร ระยะเวลา: ฟ้าฝั่งตัวเอง 60 วิ / แดง 30 วิ / แย่งมา 30 วิ:
    นานพอใช้ในไฟต์/ดันป้อม แต่ไม่ครองทั้งเกม และใกล้เคียง
    camp respawn 42 วิ ทำให้บัฟหมุนเวียนตามธรรมชาติ */
-const JUNGLE_BUFF_DURATION = 30;
+const JUNGLE_BUFF_DURATION = 30; /* บัฟแดง + บัฟที่แย่งมา */
+const BLUE_BUFF_DURATION = 60; /* บัฟฟ้าฝั่งตัวเอง */
+const STOLEN_BUFF_DURATION = 30; /* แย่งกองฝั่งตรงข้าม ได้ตัวละ 30 วิ */
 /* ===== บัฟทีม INKLORD (แทนไอเทมเกิดใหม่เดิม) =====
    ทีมที่สังหาร INKLORD ได้บัฟ 60 วิทั้งทีม (ไม่ซ้อนกัน เก็บซ้ำ = รีเฟรช)
    +15% ดาเมจ +15% ความเร็วเคลื่อนที่ +รีเจนเลือด 20 ต่อ 5 วิ +ลดคูลดาวน์ 10% */
@@ -1053,21 +1055,21 @@ const HERO_INFO: Record<HeroKind, HeroInfo> = {
   /* ฮีโร่ที่ 14: นักบุญลิควิด — ขวดลิควิดขาวฝาแดงถือแปรงป้าย ซัพพอร์ต
      เลือดปานกลาง ตีระยะกลาง Q = ป้ายลบคำผิด Blind 2.5 วิ (กลไกของตัวเอง)
      W/E/R ยังใช้โครงซัพพอร์ตเดิม (ไม้บรรทัด) */
-  liquid: { name: '14 นักบุญลิควิด', en: 'Correction Saint', role: 'ซัพพอร์ต', lane: 'เลนล่าง', desc: 'ขวดลิควิดขาวฝาแดงถือแปรงป้าย เลือดปานกลาง ตีระยะกลาง ป้ายลบคำผิดใส่ศัตรูให้ตีพลาด W สาดบ่อลิควิดขาวลดพลังโจมตีศัตรู', hp: 830, dmg: 46, range: 240, speed: 288, atkSpeed: 0.98, dtype: 'magic', skills: ['Q ป้ายลบคำผิด: ป้ายลิควิดขาวใส่ฮีโร่ศัตรูในระยะ ติด Blind โจมตีปกติพลาด (miss) 2.5 วิ + ดาเมจเล็กน้อย (กดทีเดียว)', 'W บ่อลิควิดขาว: สาดลิควิดขาวเป็นวงบนพื้นชั่วคราว 4 วิ ศัตรูยืนในวงพลังโจมตี -30% + สโลว์ 30% ตลอดที่ยืนในวง ออกวงผลหาย (กดทีเดียว)', 'E ป้ายลบความเสียหาย: เลือกเพื่อนในระยะที่ติดสถานะผิดปกติ/เลือดน้อยสุดอัตโนมัติ (ไม่มีเพื่อนในระยะ=ใช้ตัวเอง) ล้าง slow/stun/root/blind/DoT ทั้งหมด + ฮีลคืนเท่าดาเมจล่าสุดที่เป้าหมายโดน (ไม่มีข้อมูลดาเมจล่าสุด=ฮีลคงที่สเกลเลเวล) (กดทีเดียว)', 'R หน้ากระดาษเปล่า: ระเบิดวงลิควิดขาวกว้างรอบตัว ลบโปรเจกไทล์+เอฟเฟกต์สกิลศัตรูในวงทันที + มอบโล่เกราะชั่วคราวให้เพื่อนร่วมทีมทุกคนในวง (รวมตัวเอง) · บอทใช้ตอนทีมปะทะ/มีโปรเจกไทล์ศัตรูเยอะ'], accent: '#e0323f' },
+  liquid: { name: 'นักบุญลิควิด', en: 'Correction Saint', role: 'ซัพพอร์ต', lane: 'เลนล่าง', desc: 'ขวดลิควิดขาวฝาแดงถือแปรงป้าย เลือดปานกลาง ตีระยะกลาง ป้ายลบคำผิดใส่ศัตรูให้ตีพลาด W สาดบ่อลิควิดขาวลดพลังโจมตีศัตรู', hp: 830, dmg: 46, range: 240, speed: 288, atkSpeed: 0.98, dtype: 'magic', skills: ['Q ป้ายลบคำผิด: ป้ายลิควิดขาวใส่ฮีโร่ศัตรูในระยะ ติด Blind โจมตีปกติพลาด (miss) 2.5 วิ + ดาเมจเล็กน้อย (กดทีเดียว)', 'W บ่อลิควิดขาว: สาดลิควิดขาวเป็นวงบนพื้นชั่วคราว 4 วิ ศัตรูยืนในวงพลังโจมตี -30% + สโลว์ 30% ตลอดที่ยืนในวง ออกวงผลหาย (กดทีเดียว)', 'E ป้ายลบความเสียหาย: เลือกเพื่อนในระยะที่ติดสถานะผิดปกติ/เลือดน้อยสุดอัตโนมัติ (ไม่มีเพื่อนในระยะ=ใช้ตัวเอง) ล้าง slow/stun/root/blind/DoT ทั้งหมด + ฮีลคืนเท่าดาเมจล่าสุดที่เป้าหมายโดน (ไม่มีข้อมูลดาเมจล่าสุด=ฮีลคงที่สเกลเลเวล) (กดทีเดียว)', 'R หน้ากระดาษเปล่า: ระเบิดวงลิควิดขาวกว้างรอบตัว ลบโปรเจกไทล์+เอฟเฟกต์สกิลศัตรูในวงทันที + มอบโล่เกราะชั่วคราวให้เพื่อนร่วมทีมทุกคนในวง (รวมตัวเอง) · บอทใช้ตอนทีมปะทะ/มีโปรเจกไทล์ศัตรูเยอะ'], accent: '#e0323f' },
   /* ฮีโร่ที่ 15: นักเล่นแร่กาวแท่ง — แท่งกาวฝาส้มตัวขาวคราบกาวใส เมจ
      เลือดน้อย-ปานกลาง ตีไกล สกิลใช้โครงเมจ (ไฮไลท์) เดิมชั่วคราว */
-  glue: { name: '15 นักเล่นแร่กาวแท่ง', en: 'Glue Alchemist', role: 'เมจ / คุมพื้นที่', lane: 'เลนกลาง', desc: 'แท่งกาวฝาส้มตัวขาว คราบกาวใสไหลเยิ้มตามตัว เลือดน้อย-ปานกลาง ตีไกล คุมพื้นที่ด้วยกาวเหนียว', hp: 620, dmg: 54, range: 305, speed: 289, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ก้อนกาวเหนียว: ปาก้อนกาวใส่ศัตรู ดาเมจ + สโลว์หนักมาก', 'W ทางกาว: ทากาวแถวยาว ศัตรูเหยียบติด Grounded ห้ามใช้สกิลพุ่ง/วาร์ป + เดินช้า', 'E เกราะกาว: เคลือบตัวเอง ใครตีประชิดใส่โดนลดความเร็วโจมตี + วิ่งช้า', 'R บ่อกาวดูด: ปาถังกาวระเบิดหลุมกว้าง ดูดศัตรูในวงมากองรวมกันตรงกลาง'], accent: '#f97316' },
+  glue: { name: 'นักเล่นแร่กาวแท่ง', en: 'Glue Alchemist', role: 'เมจ / คุมพื้นที่', lane: 'เลนกลาง', desc: 'แท่งกาวฝาส้มตัวขาว คราบกาวใสไหลเยิ้มตามตัว เลือดน้อย-ปานกลาง ตีไกล คุมพื้นที่ด้วยกาวเหนียว', hp: 620, dmg: 54, range: 305, speed: 289, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ก้อนกาวเหนียว: ปาก้อนกาวใส่ศัตรู ดาเมจ + สโลว์หนักมาก', 'W ทางกาว: ทากาวแถวยาว ศัตรูเหยียบติด Grounded ห้ามใช้สกิลพุ่ง/วาร์ป + เดินช้า', 'E เกราะกาว: เคลือบตัวเอง ใครตีประชิดใส่โดนลดความเร็วโจมตี + วิ่งช้า', 'R บ่อกาวดูด: ปาถังกาวระเบิดหลุมกว้าง ดูดศัตรูในวงมากองรวมกันตรงกลาง'], accent: '#f97316' },
   /* ฮีโร่ที่ 16: นักมวยดินน้ำมัน — ตัวดินน้ำมันสีสดปั้นมือเห็นรอยนิ้ว
      นวมดินน้ำมันก้อนใหญ่ ไฟต์เตอร์/บู๊คลุกวงใน เลือดหนา ตีประชิดหนัก */
-  clay: { name: '16 นักมวยดินน้ำมัน', en: 'Clay Brawler', role: 'ไฟต์เตอร์ / บู๊คลุกวงใน', lane: 'เลนบน', desc: 'ตัวดินน้ำมันสีสดปั้นมือเห็นรอยนิ้ว นวมดินน้ำมันก้อนใหญ่สองข้าง เลือดหนา ชอบพุ่งเข้าคลุกวงในแลกหมัด', hp: 1050, dmg: 66, range: 100, speed: 288, atkSpeed: 0.98, dtype: 'phys', skills: ['Q หมัดยืดหนึบ: แขนดินน้ำมันยืดออกจากตัวต่อยศัตรูตัวแรกบนเส้นเล็ง หนึบติดตัว+ดึงเข้าหาตัวเล็กน้อย', 'W ปั้นตัวแข็ง: ปั้นตัวเป็นก้อนกลมแข็ง ลดดาเมจที่ได้รับ 45% + กันสตั๊นชั่วคราว', 'E กลิ้งบด: ม้วนตัวกลิ้งพุ่งชนศัตรูขวางทาง กระเด็นแยกออกข้างวง', 'R ทุบดินแยก: ขยายร่างยักษ์กระโดดทุบพื้น ดาเมจวงกว้าง + Knock-up งัดลอย'], accent: '#12b5a5' },
+  clay: { name: 'นักมวยดินน้ำมัน', en: 'Clay Brawler', role: 'ไฟต์เตอร์ / บู๊คลุกวงใน', lane: 'เลนบน', desc: 'ตัวดินน้ำมันสีสดปั้นมือเห็นรอยนิ้ว นวมดินน้ำมันก้อนใหญ่สองข้าง เลือดหนา ชอบพุ่งเข้าคลุกวงในแลกหมัด', hp: 1050, dmg: 66, range: 100, speed: 288, atkSpeed: 0.98, dtype: 'phys', skills: ['Q หมัดยืดหนึบ: แขนดินน้ำมันยืดออกจากตัวต่อยศัตรูตัวแรกบนเส้นเล็ง หนึบติดตัว+ดึงเข้าหาตัวเล็กน้อย', 'W ปั้นตัวแข็ง: ปั้นตัวเป็นก้อนกลมแข็ง ลดดาเมจที่ได้รับ 45% + กันสตั๊นชั่วคราว', 'E กลิ้งบด: ม้วนตัวกลิ้งพุ่งชนศัตรูขวางทาง กระเด็นแยกออกข้างวง', 'R ทุบดินแยก: ขยายร่างยักษ์กระโดดทุบพื้น ดาเมจวงกว้าง + Knock-up งัดลอย'], accent: '#12b5a5' },
   /* ฮีโร่ที่ 17: นายพรานหมุดปัก — ตัวเป็นหมุดปักหัวกลมแดงเงา ปลายเข็มโลหะ
      แหลมชี้ลงแทนขา ผ้าคลุมกระดาษโน้ตเล็กๆ ถือหน้าไม้ยิงหมุด แขนเรียวยาว
      แครี่ตีไกล สกิลพื้นฐานชั่วคราว (รอรีเวิร์ก) */
-  pin: { name: '17 นายพรานหมุดปัก', en: 'Pin Ranger', role: 'แครี่', lane: 'เลนล่าง', desc: 'ตัวเป็นหมุดปักหัวกลมแดงเงา ปลายเข็มโลหะแหลมชี้ลงแทนขา ผ้าคลุมกระดาษโน้ตเล็กๆ ถือหน้าไม้ยิงหมุด แขนเรียวยาว ตีไกลยิงหมุดเล็กต่อเนื่อง', hp: 625, dmg: 64, range: 320, speed: 308, atkSpeed: 1.2, dtype: 'phys', skills: ['Q หมุดปักพัด: ยิงหมุดเล็ก 3 ดอกเป็นพัดทะลุ (พื้นฐานชั่วคราว)', 'W หน้าไม้รัว: ยิงหมุด 5 ดอกพัดแคบ (พื้นฐานชั่วคราว)', 'E หมุดเร่ง: ตีเร็ว + โล่หมุด 4 วิ (พื้นฐานชั่วคราว)', 'R หมุดยักษ์ปัก: ปักหมุดยักษ์ที่จุดเล็ง ดาเมจวงกว้าง + สโลว์ (พื้นฐานชั่วคราว)'], accent: '#e0323f' },
+  pin: { name: 'นายพรานหมุดปัก', en: 'Pin Ranger', role: 'แครี่', lane: 'เลนล่าง', desc: 'ตัวเป็นหมุดปักหัวกลมแดงเงา ปลายเข็มโลหะแหลมชี้ลงแทนขา ผ้าคลุมกระดาษโน้ตเล็กๆ ถือหน้าไม้ยิงหมุด แขนเรียวยาว ตีไกลยิงหมุดเล็กต่อเนื่อง', hp: 625, dmg: 64, range: 320, speed: 308, atkSpeed: 1.2, dtype: 'phys', skills: ['Q หมุดปักพัด: ยิงหมุดเล็ก 3 ดอกเป็นพัดทะลุ (พื้นฐานชั่วคราว)', 'W หน้าไม้รัว: ยิงหมุด 5 ดอกพัดแคบ (พื้นฐานชั่วคราว)', 'E หมุดเร่ง: ตีเร็ว + โล่หมุด 4 วิ (พื้นฐานชั่วคราว)', 'R หมุดยักษ์ปัก: ปักหมุดยักษ์ที่จุดเล็ง ดาเมจวงกว้าง + สโลว์ (พื้นฐานชั่วคราว)'], accent: '#e0323f' },
   /* ฮีโร่ที่ 18: ขุนพลแฟ้มสันห่วง — ตัวใหญ่หนักแน่น ถือแฟ้มสันห่วงเหล็กหนา
      ปกแข็งเป็นทั้งโล่และค้อน ห่วงเหล็กวงใหญ่ 3 วงบนสันแฟ้ม แทงค์ประชิด
      สกิลพื้นฐานชั่วคราว (รอรีเวิร์ก) */
-  binder: { name: '18 ขุนพลแฟ้มสันห่วง', en: 'Ring Binder Warlord', role: 'แทงค์ / ไฟต์เตอร์', lane: 'เลนบน', desc: 'ตัวใหญ่หนักแน่นไหล่กว้าง ถือแฟ้มสันห่วงเหล็กหนาปกแข็งเป็นทั้งโล่และค้อน ห่วงเหล็กวงใหญ่ 3 วงบนสันแฟ้ม ฟาดแฟ้มประชิดหนักช้า', hp: 1360, dmg: 60, range: 95, speed: 270, atkSpeed: 0.78, dtype: 'phys', skills: ['Q ฟาดแฟ้มสันห่วง: ฟาดแฟ้มวงกว้างด้านหน้า ดาเมจ + สโลว์ (พื้นฐานชั่วคราว)', 'W ปกแฟ้มกำบัง: ยกปกแฟ้มแข็งรับดาเมจ โล่ + สะท้อนดาเมจ (พื้นฐานชั่วคราว)', 'E พุ่งชนสันแฟ้ม: พุ่งไปข้างหน้าชนศัตรู ผลักกระเด็น (พื้นฐานชั่วคราว)', 'R ทุบแฟ้มถล่ม: กระโดดทุบแฟ้มที่จุดเล็ง ดาเมจวงกว้าง + สตั๊น (พื้นฐานชั่วคราว)'], accent: '#92400e' },
+  binder: { name: 'ขุนพลแฟ้มสันห่วง', en: 'Ring Binder Warlord', role: 'แทงค์ / ไฟต์เตอร์', lane: 'เลนบน', desc: 'ตัวใหญ่หนักแน่นไหล่กว้าง ถือแฟ้มสันห่วงเหล็กหนาปกแข็งเป็นทั้งโล่และค้อน ห่วงเหล็กวงใหญ่ 3 วงบนสันแฟ้ม ฟาดแฟ้มประชิดหนักช้า', hp: 1360, dmg: 60, range: 95, speed: 270, atkSpeed: 0.78, dtype: 'phys', skills: ['Q ฟาดแฟ้มสันห่วง: ฟาดแฟ้มวงกว้างด้านหน้า ดาเมจ + สโลว์ (พื้นฐานชั่วคราว)', 'W ปกแฟ้มกำบัง: ยกปกแฟ้มแข็งรับดาเมจ โล่ + สะท้อนดาเมจ (พื้นฐานชั่วคราว)', 'E พุ่งชนสันแฟ้ม: พุ่งไปข้างหน้าชนศัตรู ผลักกระเด็น (พื้นฐานชั่วคราว)', 'R ทุบแฟ้มถล่ม: กระโดดทุบแฟ้มที่จุดเล็ง ดาเมจวงกว้าง + สตั๊น (พื้นฐานชั่วคราว)'], accent: '#92400e' },
 };
 /* ===== mana & cooldown balance (level 1) =====
    manaRegen is units/second and is ALWAYS applied as mana += manaRegen * dt.
@@ -2615,16 +2617,21 @@ function killX(g: G, src: Unit | null, target: Unit) {
          INKWELL WARDEN = บัฟฟ้า, EMBER STAMP BRUTE = บัฟแดง
          เก็บซ้ำ = รีเฟรชกลับเป็น 60 วิเต็ม */
       if (!g.units.some(u => u.kind === 'jungle' && u.campId === target.campId && !u.dead)) {
+        /* บัฟฟ้าฝั่งตัวเอง 60 วิ / บัฟแดง 30 วิ — ถ้าแย่งกองฝั่งตรงข้าม ได้ตัวละ 30 วิ */
+        const campSide = CAMPS[target.campId]?.side;
+        const stolen = campSide !== undefined && campSide !== src.team;
         if (target.name.includes('INKWELL WARDEN')) {
-          src.blueBuffT = JUNGLE_BUFF_DURATION;
-          floatText(g, src.x, src.y - 150, 'ได้บัฟฟ้า! ฟื้นฟูมานา 30 วิ', '#38b6ff', 20);
+          const dur = stolen ? STOLEN_BUFF_DURATION : BLUE_BUFF_DURATION;
+          src.blueBuffT = dur;
+          floatText(g, src.x, src.y - 150, `ได้บัฟฟ้า! ฟื้นฟูมานา ${dur} วิ${stolen ? ' (แย่งมา)' : ''}`, '#38b6ff', 20);
           burst(g, src.x, src.y - 50, '#38b6ff', 26, 240, 4);
-          if (src.isPlayer) announce(g, 'บัฟฟ้า! ฟื้นฟูมานาแรง 30 วินาที');
+          if (src.isPlayer) announce(g, `บัฟฟ้า! ฟื้นฟูมานาแรง ${dur} วินาที${stolen ? ' (แย่งจากฝั่งตรงข้าม)' : ''}`);
         } else if (target.name.includes('EMBER STAMP BRUTE')) {
-          src.redBuffT = JUNGLE_BUFF_DURATION;
-          floatText(g, src.x, src.y - 150, 'ได้บัฟแดง! +ดาเมจ/เผาไหม้ 30 วิ', '#ff8c00', 20);
+          const dur = STOLEN_BUFF_DURATION;
+          src.redBuffT = dur;
+          floatText(g, src.x, src.y - 150, `ได้บัฟแดง! +ดาเมจ/เผาไหม้ ${dur} วิ${stolen ? ' (แย่งมา)' : ''}`, '#ff8c00', 20);
           burst(g, src.x, src.y - 50, '#ff8c00', 26, 240, 4);
-          if (src.isPlayer) announce(g, 'บัฟแดง! +15% ดาเมจ โจมตีติดเผาไหม้ 30 วินาที');
+          if (src.isPlayer) announce(g, `บัฟแดง! +15% ดาเมจ โจมตีติดเผาไหม้ ${dur} วินาที${stolen ? ' (แย่งจากฝั่งตรงข้าม)' : ''}`);
         }
       }
     }
@@ -10507,7 +10514,7 @@ function drawStationeryHero(ctx: CanvasRenderingContext2D, kind: HeroKind, x: nu
       poly([[0.02, -0.95 + bob], [0.075, -0.9 + bob], [-0.035, -0.9 + bob]], '#e8edf2');
       circ(0.02, -0.955 + bob, 0.014, '#ffffff', false);
     } else if (kind === 'binder') {
-      /* ฮีโร่ 18 ขุนพลแฟ้มสันห่วง: ตัวคือแฟ้มสันห่วงยักษ์เดินได้ทั้งเล่ม
+      /* ฮีโร่ขุนพลแฟ้มสันห่วง: ตัวคือแฟ้มสันห่วงยักษ์เดินได้ทั้งเล่ม
          ไม่มีหัวแยก — ปกแฟ้มสองบานซ้อนกันเป็นลำตัว (ปกหลังเข้มโผล่ด้านหลัง
          ชุดกระดาษครีมคั่นกลาง ปกหน้าน้ำตาลเป็นแผ่นหลัก) สันแฟ้มอยู่ด้านข้าง
          ห่วงเหล็ก 3 วงโผล่ออกจากสัน หน้าเป็นป้ายชื่อแฟ้มกรอบโลหะบนปกหน้า */
@@ -12540,9 +12547,10 @@ function makeAudio() {
   /* เพลงประกอบเกม: ฝังเป็น base64 ใน MUSIC_DATA_URI เล่นวนตลอดเกม */
   let music: HTMLAudioElement | null = null;
   let musicMuted = false;
+  let musicVol = 0.2;
   const startMusic = () => {
-    if (!music) { try { music = new Audio(MUSIC_DATA_URI); music.loop = true; music.volume = 0.35; music.preload = 'auto'; } catch { music = null; } }
-    if (music && !musicMuted) { const pr = music.play(); if (pr) pr.catch(() => { /* เบราว์เซอร์ยังไม่อนุญาต autoplay จะเริ่มตอนกดครั้งถัดไป */ }); }
+    if (!music) { try { music = new Audio(MUSIC_DATA_URI); music.loop = true; music.volume = musicMuted ? 0 : musicVol; music.preload = 'auto'; } catch { music = null; } }
+    if (music && !musicMuted && musicVol > 0) { const pr = music.play(); if (pr) pr.catch(() => { /* เบราว์เซอร์ยังไม่อนุญาต autoplay จะเริ่มตอนกดครั้งถัดไป */ }); }
   };
   const lastPlay: Record<string, number> = {};
   const tone = (f0: number, f1: number, dur: number, type: OscillatorType, vol: number) => {
@@ -12567,7 +12575,8 @@ function makeAudio() {
   };
   return {
     unlock() { if (!ac) { try { ac = new AudioContext(); } catch { ac = null; } } if (ac && ac.state === 'suspended') void ac.resume(); startMusic(); },
-    setMusicMuted(m: boolean) { musicMuted = m; if (!music) { if (!m) startMusic(); return; } if (m) music.pause(); else startMusic(); },
+    setMusicMuted(m: boolean) { musicMuted = m; if (!music) { if (!m) startMusic(); return; } if (m || musicVol <= 0) music.pause(); else startMusic(); },
+    setMusicVolume(v: number) { musicVol = v; if (!music) { if (v > 0 && !musicMuted) startMusic(); return; } music.volume = musicMuted ? 0 : v; if (v <= 0 || musicMuted) music.pause(); else startMusic(); },
     play(name: string) {
       if (!ac) return;
       const now = performance.now();
@@ -13400,7 +13409,7 @@ function HeroThumb({ kind, team = 'blue', dir = 1, className, style }: {
 }
 
 /* ===== บัฟที่ถืออยู่ เหนือช่องไอเทม (เฉพาะบัฟที่ผู้เล่นถือจริง) =====
-   แสดงผลอย่างเดียว: อ่าน buffBlueT/buffRedT จาก HUD (30 วิ นับถอยหลัง)
+   แสดงผลอย่างเดียว: อ่าน buffBlueT/buffRedT จาก HUD (ฟ้า 60 วิ · แดง/แย่งมา 30 วิ นับถอยหลัง)
    สถานะกองครีปป่า (พร้อมเก็บ/ฟื้นในกี่วิ) ย้ายไปแถบบนแล้ว ไม่แสดงที่นี่
    ชื่อใช้ชื่อครีปป่าจริง: INKWELL WARDEN (ฟ้า) / EMBER STAMP BRUTE (แดง)
    เหลือ <=10 วิ = กะพริบเตือน · หมดเวลา = แถวหายไปเอง (heldT<=0) */
@@ -13410,7 +13419,8 @@ function BuffBar({ hud, className, circle }: { hud: Hud | null; className?: stri
     if (heldT <= 0) return null;
     const blue = kind === 'blue';
     const soon = heldT <= 10;
-    const pct = clamp((heldT / JUNGLE_BUFF_DURATION) * 100, 0, 100);
+    const maxT = blue ? BLUE_BUFF_DURATION : JUNGLE_BUFF_DURATION;
+    const pct = clamp((heldT / maxT) * 100, 0, 100);
     /* portrait: small circular icon + seconds only (no long bar) */
     if (circle) {
       return (
@@ -13509,6 +13519,10 @@ export default function App() {
   const [boardOpen, setBoardOpen] = useState(false);
   const [bossOpen, setBossOpen] = useState(false); /* portrait: boss/camp timer row expanded? collapsed by default */
   const [muted, setMuted] = useState(false);
+  /* ระดับเสียงเพลง 0 / 20 / 40 / 60 / 80 / 100% — เริ่มที่ 20% เพราะเดิมดังเกิน */
+  const [musicVol, setMusicVol] = useState(0.2);
+  const cycleMusicVol = () => setMusicVol(v => v >= 1 ? 0 : Math.round((v + 0.2) * 10) / 10);
+  useEffect(() => { audioRef.current.setMusicMuted(muted); audioRef.current.setMusicVolume(musicVol); }, [muted, musicVol]);
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const [upgradeFlash, setUpgradeFlash] = useState(-1); /* skill slot just upgraded via HUD + */
   const [castFlash, setCastFlash] = useState(-1); /* Guest: ปุ่มสกิลที่เพิ่งกด */
@@ -13679,8 +13693,6 @@ export default function App() {
   const gameRef = useRef<G | null>(null);
   const inputRef = useRef<Input>({ keys: new Set(), joyX: 0, joyY: 0, mouseSX: 0, mouseSY: 0, hasMouse: false });
   const audioRef = useRef(makeAudio());
-  /* ปุ่มลำโพง (เมนูหลัก + ในเกม) ใช้ muted เดียวกัน คุมทั้งเสียงเอฟเฟกต์และเพลง */
-  useEffect(() => { audioRef.current.setMusicMuted(muted); }, [muted]);
   const mutedRef = useRef(false);
   const savedRef = useRef(false);
   const dragRef = useRef<{ x: number; y: number; moved: boolean; active: boolean }>({ x: 0, y: 0, moved: false, active: false });
@@ -15877,11 +15889,18 @@ export default function App() {
       <div className="px-mobile-frame mx-auto h-full w-full">
       {screen === 'title' ? (
         <div className="px-title-scroll relative h-full w-full overflow-y-auto bg-[#f4efe1]" style={{ touchAction: 'pan-y' }}>
-            <button aria-label={muted ? 'เปิดเสียงเพลง' : 'ปิดเสียงเพลง'} title={muted ? 'เปิดเสียงเพลง' : 'ปิดเสียงเพลง'}
-              onClick={() => { audioRef.current.unlock(); setMuted(v => !v); }}
-              className="absolute right-3 top-3 z-20 flex h-[48px] w-[48px] items-center justify-center rounded-full border-2 border-[#222] bg-[#fffdf4] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
-              {muted ? <VolumeX size={22} /> : <Volume2 size={22} />}
-            </button>
+            <div className="absolute right-3 top-3 z-20 flex items-center gap-1.5">
+              <button aria-label={muted ? 'เปิดเสียง' : 'ปิดเสียง'} title={muted ? 'เปิดเสียง' : 'ปิดเสียง'}
+                onClick={() => { audioRef.current.unlock(); setMuted(v => !v); }}
+                className="flex h-[44px] w-[44px] items-center justify-center rounded-full border-2 border-[#222] bg-[#fffdf4] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
+                {muted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+              </button>
+              <button aria-label="เพิ่มลดเสียงเพลง" title="แตะเพื่อเพิ่มเสียงเพลงทีละ 20% ครบ 100% แล้ววนกลับ 0%"
+                onClick={() => { audioRef.current.unlock(); cycleMusicVol(); }}
+                className="num flex h-[44px] min-w-[64px] items-center justify-center rounded-full border-2 border-[#222] bg-[#fffdf4] px-2 text-xs font-extrabold text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
+                เพลง {Math.round(musicVol * 100)}%
+              </button>
+            </div>
           <canvas ref={titleCanvasRef} className="absolute inset-0" />
           <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(900px 520px at 50% 38%, transparent 42%, rgba(244,239,225,0.55) 100%), linear-gradient(180deg, rgba(244,239,225,0.5), transparent 30%, transparent 64%, rgba(244,239,225,0.75))' }} />
           <HeroThumb kind="sword" team="blue" className="pointer-events-none absolute bottom-8 left-6 hidden h-48 w-44 md:block lg:left-16 lg:h-60 lg:w-56" />
@@ -16142,7 +16161,6 @@ export default function App() {
                       style={{ background: `radial-gradient(300px 180px at 50% 88%, ${h.accent}40, transparent 70%), repeating-linear-gradient(180deg, transparent 0 29px, rgba(110,150,190,0.25) 29px 30px), #f8f2df` }}>
                       <HeroThumb kind={kind} team="blue" className="h-full w-full max-w-[190px]" />
                       <span className="absolute bottom-8 right-2.5 border-2 border-[#222] px-2 py-0.5 text-xs font-extrabold text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)]" style={{ background: atkRangeColor(h.range) }}>{atkRangeLabel(h.range)} · {h.range}</span>
-                      {(kind === 'scissor' || kind === 'stamp') && <span className="absolute left-2.5 top-2.5 -rotate-6 border-2 border-[#222] bg-[#e0323f] px-2 py-0.5 text-xs font-extrabold tracking-wide text-white shadow-[2px_2px_0_rgba(70,64,52,0.55)]">NEW</span>}
                       {selected && <span className="absolute right-2.5 top-2.5 -rotate-2 border-2 border-[#222] px-2.5 py-0.5 text-xs font-bold text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)]" style={{ background: h.accent }}>เลือกอยู่</span>}
                     </div>
                     <div className="p-2.5 sm:p-3">
@@ -16461,6 +16479,10 @@ export default function App() {
                 {portraitTouch && <BuffBar hud={hud} circle />}
                 <span className="num flex shrink-0 items-center gap-0.5 text-xs font-bold text-[#9a6200]"><Coins size={13} />{hud?.gold ?? 0}</span>
                 <button aria-label="ร้านค้า" onClick={() => { setBoardOpen(false); setShopOpen(v => !v); }} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--panel)]"><ShoppingBag size={19} /></button>
+                <button aria-label="เพิ่มลดเสียงเพลง" title="แตะเพื่อเพิ่มเสียงเพลงทีละ 20% ครบ 100% แล้ววนกลับ 0%" onClick={() => cycleMusicVol()}
+                  className="num flex h-10 shrink-0 items-center justify-center gap-0.5 bg-[var(--panel)] px-2 text-[11px] font-extrabold">
+                  {musicVol <= 0 || muted ? <VolumeX size={15} /> : <Volume2 size={15} />} {Math.round(musicVol * 100)}%
+                </button>
                 <button aria-label="เมนูสกอร์บอร์ด" onClick={() => { setShopOpen(false); setBoardOpen(v => !v); }} className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--panel)]"><ListOrdered size={19} /></button>
               </div>
               <div className="px-top-second mt-1.5 flex items-center gap-1.5">
@@ -16607,6 +16629,10 @@ export default function App() {
             </button>
             <button aria-label="เสียง" onClick={() => setMuted(v => !v)} className="bg-[var(--panel)] p-2 transition hover:bg-[#fff3c4]">
               {muted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+            </button>
+            <button aria-label="เพิ่มลดเสียงเพลง" title="แตะเพื่อเพิ่มเสียงเพลงทีละ 20% ครบ 100% แล้ววนกลับ 0%" onClick={() => cycleMusicVol()}
+              className="num bg-[var(--panel)] px-2 py-1.5 text-xs font-extrabold transition hover:bg-[#fff3c4]">
+              เพลง {Math.round(musicVol * 100)}%
             </button>
             {mpRef.current.role !== 'bot' && (
               <button onClick={() => leaveRoom(true)}
