@@ -16693,7 +16693,7 @@ export default function App() {
           {/* ===== หน้าตั้งค่าเกม (ปุ่มเฟืองขวาบน) — เกมยังเล่นต่อด้านหลัง ไม่หยุดเวลา ===== */}
           {settingsOpen && (
             <div className="absolute inset-0 z-[95] flex items-center justify-center bg-[rgba(34,32,28,0.55)] p-3" onPointerDown={e => e.stopPropagation()}>
-              <div className="max-h-[92%] w-[min(440px,94vw)] overflow-y-auto border-2 border-[#222] bg-[#fffdf4] p-4 shadow-[5px_5px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '18px 6px 20px 6px / 6px 20px 6px 18px' }}>
+              <div className="allow-scroll max-h-[92%] w-[min(440px,94vw)] overflow-y-auto border-2 border-[#222] bg-[#fffdf4] p-4 shadow-[5px_5px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '18px 6px 20px 6px / 6px 20px 6px 18px', touchAction: 'pan-y', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
                 <div className="flex items-center justify-between">
                   <div className="text-xl font-extrabold">⚙️ ตั้งค่าเกม</div>
                   <button aria-label="ปิดตั้งค่า" onClick={() => setSettingsOpen(false)} className="flex h-9 w-9 items-center justify-center border-2 border-[#222] bg-[#ffb3ab] transition active:scale-90"><X size={18} /></button>
