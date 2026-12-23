@@ -14462,6 +14462,10 @@ export default function App() {
         key: myKey, name, team, slot, hero: heroChoice, ready: false, t: Date.now(),
       };
       lobbyRef.current = { players: [...players, guestPlayer], setup: room.value.setup };
+      /* ซิงก์โหมดห้องทันทีตอนเข้า: หน้าล็อบบี้แสดง gameMode (state ของตัวเอง)
+         ถ้าไม่ตั้งตรงนี้ tick ล็อบบี้จะเห็น setup.mode เท่ากับ lobbyRef ที่เพิ่งตั้ง
+         ไปแล้ว เลยไม่เคยซิงก์ — Guest เลยค้างเห็น 5v5 ทั้งที่ห้องเป็น 3v3/1v1 */
+      if (room.value.setup?.mode) { setActiveMap(room.value.setup.mode); setGameMode(room.value.setup.mode); }
       setLobbyPlayers([...players, guestPlayer]);
       updateMyLobby({ team, slot, ready: false });
       setHostCode(code);
