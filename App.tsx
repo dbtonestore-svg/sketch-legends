@@ -417,15 +417,14 @@ const CAMP_R = 125;
    (บ่อ INKLORD/CRAYLORD วาดด้วย 250x150 / 205x122 แยกอยู่แล้ว) */
 const CAMP_VISUAL_R = 200;
 /* ===== บัฟป่า (jungle buffs) =====
-   INKWELL WARDEN -> บัฟฟ้า 60 วิ (แย่งกองฝั่งตรงข้าม = 30 วิ): ฟื้นฟูมานา 4% ของ maxMp ต่อวินาที
+   INKWELL WARDEN -> บัฟฟ้า 60 วิทั้งสองฝั่ง: ฟื้นฟูมานา 4% ของ maxMp ต่อวินาที
    EMBER STAMP BRUTE -> บัฟแดง 30 วิ: +15% ดาเมจ และโจมตีติดเผาไหม้
    8 ดาเมจ/วิ นาน 3 วิ (รีเฟรชได้) เก็บซ้ำ = รีเฟรชเป็น 30 วิ
-   ตาย = เสียบัฟทิ้ง ไม่โอนให้ใคร ระยะเวลา: ฟ้าฝั่งตัวเอง 60 วิ / แดง 30 วิ / แย่งมา 30 วิ:
+   ตาย = เสียบัฟทิ้ง ไม่โอนให้ใคร ระยะเวลา: ฟ้า 60 วิทั้งสองฝั่ง / แดง 30 วิ:
    นานพอใช้ในไฟต์/ดันป้อม แต่ไม่ครองทั้งเกม และใกล้เคียง
    camp respawn 42 วิ ทำให้บัฟหมุนเวียนตามธรรมชาติ */
 const JUNGLE_BUFF_DURATION = 30; /* บัฟแดง + บัฟที่แย่งมา */
-const BLUE_BUFF_DURATION = 60; /* บัฟฟ้าฝั่งตัวเอง */
-const STOLEN_BUFF_DURATION = 30; /* แย่งกองฝั่งตรงข้าม ได้ตัวละ 30 วิ */
+const BLUE_BUFF_DURATION = 60; /* บัฟฟ้า 60 วิ ทั้งสองฝั่ง — ฝั่งตรงข้ามแย่งไปก็ได้ 60 วิ */
 /* ===== บัฟทีม INKLORD (แทนไอเทมเกิดใหม่เดิม) =====
    ทีมที่สังหาร INKLORD ได้บัฟ 60 วิทั้งทีม (ไม่ซ้อนกัน เก็บซ้ำ = รีเฟรช)
    +15% ดาเมจ +15% ความเร็วเคลื่อนที่ +รีเจนเลือด 20 ต่อ 5 วิ +ลดคูลดาวน์ 10% */
@@ -2617,17 +2616,17 @@ function killX(g: G, src: Unit | null, target: Unit) {
          INKWELL WARDEN = บัฟฟ้า, EMBER STAMP BRUTE = บัฟแดง
          เก็บซ้ำ = รีเฟรชกลับเป็น 60 วิเต็ม */
       if (!g.units.some(u => u.kind === 'jungle' && u.campId === target.campId && !u.dead)) {
-        /* บัฟฟ้าฝั่งตัวเอง 60 วิ / บัฟแดง 30 วิ — ถ้าแย่งกองฝั่งตรงข้าม ได้ตัวละ 30 วิ */
+        /* บัฟฟ้า 60 วิทั้งสองฝั่ง / บัฟแดง 30 วิ — ใครฆ่าตัวสุดท้ายของกองได้บัฟนั้นไป (ผู้เล่นหรือบอท) */
         const campSide = CAMPS[target.campId]?.side;
         const stolen = campSide !== undefined && campSide !== src.team;
         if (target.name.includes('INKWELL WARDEN')) {
-          const dur = stolen ? STOLEN_BUFF_DURATION : BLUE_BUFF_DURATION;
+          const dur = BLUE_BUFF_DURATION; /* ฟ้า 60 วิ ไม่ว่าจะกองฝั่งไหน */
           src.blueBuffT = dur;
           floatText(g, src.x, src.y - 150, `ได้บัฟฟ้า! ฟื้นฟูมานา ${dur} วิ${stolen ? ' (แย่งมา)' : ''}`, '#38b6ff', 20);
           burst(g, src.x, src.y - 50, '#38b6ff', 26, 240, 4);
           if (src.isPlayer) announce(g, `บัฟฟ้า! ฟื้นฟูมานาแรง ${dur} วินาที${stolen ? ' (แย่งจากฝั่งตรงข้าม)' : ''}`);
         } else if (target.name.includes('EMBER STAMP BRUTE')) {
-          const dur = STOLEN_BUFF_DURATION;
+          const dur = JUNGLE_BUFF_DURATION; /* แดง 30 วิ */
           src.redBuffT = dur;
           floatText(g, src.x, src.y - 150, `ได้บัฟแดง! +ดาเมจ/เผาไหม้ ${dur} วิ${stolen ? ' (แย่งมา)' : ''}`, '#ff8c00', 20);
           burst(g, src.x, src.y - 50, '#ff8c00', 26, 240, 4);
@@ -13409,7 +13408,7 @@ function HeroThumb({ kind, team = 'blue', dir = 1, className, style }: {
 }
 
 /* ===== บัฟที่ถืออยู่ เหนือช่องไอเทม (เฉพาะบัฟที่ผู้เล่นถือจริง) =====
-   แสดงผลอย่างเดียว: อ่าน buffBlueT/buffRedT จาก HUD (ฟ้า 60 วิ · แดง/แย่งมา 30 วิ นับถอยหลัง)
+   แสดงผลอย่างเดียว: อ่าน buffBlueT/buffRedT จาก HUD (ฟ้า 60 วิ · แดง 30 วิ นับถอยหลัง)
    สถานะกองครีปป่า (พร้อมเก็บ/ฟื้นในกี่วิ) ย้ายไปแถบบนแล้ว ไม่แสดงที่นี่
    ชื่อใช้ชื่อครีปป่าจริง: INKWELL WARDEN (ฟ้า) / EMBER STAMP BRUTE (แดง)
    เหลือ <=10 วิ = กะพริบเตือน · หมดเวลา = แถวหายไปเอง (heldT<=0) */
@@ -15436,6 +15435,8 @@ export default function App() {
   const trainScrollRef = useRef<HTMLDivElement>(null);
   const [shopScroll, setShopScroll] = useState({ topPct: 0, hPct: 100, canUp: false, canDown: true });
   const [quickBuyOpen, setQuickBuyOpen] = useState(true);
+  /* พับแถบบนจอสัมผัส (แถว HP/ทอง + แถวสกอร์/เวลา) แบบเดียวกับ Quick Buy — พับแล้วเหลือแค่ปุ่ม ▲ แถบบน */
+  const [topHudOpen, setTopHudOpen] = useState(true);
   const updateShopScrollState = useCallback(() => {
     const el = shopScrollRef.current; if (!el) return;
     const maxTop = Math.max(0, el.scrollHeight - el.clientHeight);
@@ -16458,7 +16459,7 @@ export default function App() {
           {/* Mobile top bar (portrait + landscape phones): compact
               HP/mana/level/gold/shop/minimap/score — one slim strip at
               the top edge, never covering the middle. */}
-          {touchLayout && (
+          {touchLayout && topHudOpen && (
             <div className={`px-touch-top absolute left-0 right-0 top-0 border-b-2 border-[#222] bg-[rgba(251,247,234,0.96)] px-1.5 pb-1 pt-1 ${(boardOpen || shopOpen) ? 'z-[80]' : 'z-20'} ${portraitTouch ? 'px-portrait-top' : ''}`}>
               <div className="flex items-center gap-1.5">
                 <button aria-label="กลับเมนู" onClick={() => {
@@ -16515,9 +16516,17 @@ export default function App() {
                     </span>
                   )}
                 </div>
+                <button type="button" aria-label="พับแถบบน" aria-expanded={topHudOpen} onClick={() => setTopHudOpen(false)}
+                  className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-sm font-extrabold leading-none text-[#22201c] active:scale-90">▼</button>
               </div>
               {training && <div className="mt-1 flex items-center justify-center gap-1 text-xs font-extrabold text-[#22201c]"><Target size={13} /> TRAINING · {fmtTime(hud?.time ?? 0)}</div>}
             </div>
+          )}
+          {touchLayout && !topHudOpen && !shopOpen && !boardOpen && !hud?.over && (
+            <button type="button" aria-label="ขยายแถบบน" aria-expanded={topHudOpen} onClick={() => setTopHudOpen(true)}
+              className="absolute left-2 top-2 z-30 flex h-10 items-center gap-1 whitespace-nowrap border-2 border-[#222] bg-[#fffdf4] px-2 text-[11px] font-extrabold leading-none text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.55)] active:scale-95">
+              <span aria-hidden>▲</span> แถบบน
+            </button>
           )}
           {/* Portrait minimap, restored: top-left, directly below the
               score/time bar, 90x90 (22vw) with a thin ink frame. It sits
@@ -17151,6 +17160,17 @@ export default function App() {
                   onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                   className="px-attack-btn keep-round absolute bottom-0 right-0 flex h-[60px] w-[60px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffd60a] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90 active:bg-[#ffe45e]">
                   {heroChoice === 'archer' ? <Crosshair size={26} /> : <Sword size={26} />}
+                </button>
+                {/* ปุ่มโจมตีป้อม (แนวตั้ง): อยู่เหนือปุ่มโจมตีหลักพอดี — จุดที่วงไว้ในภาพ
+                    ชิดขอบขวา ไม่ทับ R (ขอบล่าง R = bottom 104, ปุ่มนี้จบที่ bottom 104 พอดี)
+                    ไม่ทับ Recall (อยู่ล่างซ้ายของปุ่มนี้) และไม่ทับ E/Q/W */}
+                <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
+                  onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; } }}
+                  onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                  onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                  onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                  className="px-turret-btn keep-round absolute bottom-[60px] right-[6px] flex h-[44px] w-[44px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
+                  <TowerControl size={22} />
                 </button>
                 {[0, 1, 2, 3].map(i => {
                   const cd = hud?.cds[i] ?? 0;
