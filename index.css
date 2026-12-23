@@ -161,7 +161,7 @@ canvas { display: block; }
    opts back in explicitly — otherwise the ancestor's `none` would
    swallow swipe gestures that start inside the shop. */
 .px-shop-panel { touch-action: auto !important; display: flex; flex-direction: column; max-height: 78dvh; margin-bottom: 8px; box-sizing: border-box; overflow: visible; }
-.px-shop-scroll { touch-action: none !important; overscroll-behavior: contain; overflow: hidden !important; scrollbar-width: none; flex: 1 1 auto; min-height: 0; padding-bottom: 24px; }
+.px-shop-scroll { touch-action: pan-y !important; overscroll-behavior: contain; overflow-y: auto !important; scrollbar-width: none; flex: 1 1 auto; min-height: 0; padding-bottom: 24px; }
 .px-shop-scroll::-webkit-scrollbar { display: none; }
 .px-shop-cats { display: flex; flex-wrap: nowrap; touch-action: pan-x !important; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; overflow-x: auto; overflow-y: hidden; scrollbar-width: auto; scrollbar-color: rgba(192,127,0,0.85) rgba(0,0,0,0.12); }
 .px-shop-cats::-webkit-scrollbar { height: 10px; }
@@ -177,7 +177,7 @@ canvas { display: block; }
    touch-action:none, so the panel opts back into vertical panning —
    swipes that start on panel buttons must scroll the panel, never the
    game map / joystick / skill buttons. */
-.px-train-scroll { touch-action: none !important; overscroll-behavior: contain; overflow: hidden !important; scrollbar-width: none; }
+.px-train-scroll { touch-action: pan-y !important; overscroll-behavior: contain; overflow-y: auto !important; scrollbar-width: none; }
 .px-train-scroll::-webkit-scrollbar { display: none; }
 .px-train-scroll::-webkit-scrollbar { width: 12px; }
 .px-train-scroll::-webkit-scrollbar-thumb { background: rgba(29,127,209,0.9); border-radius: 9999px; border: 2px solid #222; }
@@ -242,4 +242,14 @@ html, body, #root {
     user-select: none;
     -webkit-user-select: none;
   }
+}
+
+/* ===== รอบแก้ UI 23 ธ.ค. ===== */
+.px-title-scroll, .px-train-scroll, .px-shop-scroll { overflow-y: auto !important; touch-action: pan-y !important; -webkit-overflow-scrolling: touch; }
+.px-shop-panel { max-height: 68dvh !important; }
+@media (pointer: coarse) {
+  .px-skill-row { display: grid !important; grid-template-columns: repeat(2, 44px) !important; gap: 6px !important; width: auto !important; flex: none !important; }
+  .px-skill-row .px-skill-btn, .px-skill-btn { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
+  .px-attack-btn { width: 56px !important; height: 56px !important; }
+  .px-turret-btn { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
 }
