@@ -31,22 +31,7 @@ input, textarea, select { font-size: 16px; }
   .px-mobile-frame .px-menu-hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .px-mobile-frame .px-keys { grid-template-columns: 1fr !important; }
 }
-@media (pointer: coarse) and (orientation: landscape) and (max-width: 950px) {
-  .px-mobile-frame { width: 100%; max-width: none; margin: 0; box-shadow: none; }
-  /* Landscape phone game chrome: keep the top strip slim, the bottom
-     controls low, and the training panel a narrow side column so the
-     field / hero in the middle stays visible. */
-  .px-game .px-touch-top { padding-top: 2px !important; padding-bottom: 2px !important; }
-  .px-game .px-touch-top .px-top-second { margin-top: 2px !important; }
-  .px-game .px-joy { width: 88px !important; height: 88px !important; }
-  .px-game .px-joy-knob { width: 52px !important; height: 52px !important; }
-  .px-game .px-touch-controls { padding-bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + 0.35rem) !important; }
-  .px-game .px-touch-controls .px-skill-btn { height: 44px !important; }
-  .px-game .px-touch-controls .px-attack-btn { height: 46px !important; width: 46px !important; }
-  .px-game .px-train-wrap { top: 62px !important; width: min(232px, 46vw) !important; }
-  .px-game .px-train-wrap .px-train-panel { max-height: 56dvh !important; }
-  .px-game .px-touch-top .px-minimap-touch { height: 32px !important; width: 56px !important; }
-}
+
 /* Skill / attack press feedback on touch: visible bounce + colour change */
 .px-skill-btn:active, .px-attack-btn:active { transform: scale(0.88); background: #ffd60a !important; }
 /* Menus / lobby on a landscape phone: keep forms scrollable above the keyboard */
@@ -223,27 +208,7 @@ html, body, #root {
   touch-action: manipulation;
   overscroll-behavior: none;
 }
-.rotate-overlay { display: none; }
-@media (orientation: portrait) and (max-width: 900px) {
-  .rotate-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 24px;
-    background: #f3ede0;
-    color: #1e1e1e;
-    font-family: "Noto Sans Thai", sans-serif;
-    font-size: 22px;
-    font-weight: 800;
-    touch-action: none;
-    user-select: none;
-    -webkit-user-select: none;
-  }
-}
+
 
 /* ===== รอบแก้ UI 23 ธ.ค. ===== */
 .px-title-scroll, .px-train-scroll, .px-shop-scroll { overflow-y: auto !important; touch-action: pan-y !important; -webkit-overflow-scrolling: touch; }
@@ -253,35 +218,4 @@ html, body, #root {
   .px-skill-row .px-skill-btn, .px-skill-btn { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
   .px-attack-btn { width: 56px !important; height: 56px !important; }
   .px-turret-btn { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
-}
-
-/* ===== Mobile Landscape (orientation: landscape + max-height 550px) ===== */
-.px-title-screen, .px-shop-panel, .px-train-panel {
-  overflow-y: auto; -webkit-overflow-scrolling: touch; touch-action: pan-y;
-}
-@media (orientation: landscape) and (max-height: 550px) {
-  /* หน้าเมนูแรก: เริ่มจากบน + เลื่อนได้, ย่อ ~25-30% ให้ครบจอเดียว */
-  .px-title-screen { justify-content: flex-start !important; overflow-y: auto !important; }
-  .px-title-inner { justify-content: flex-start !important; padding-top: 10px !important; padding-bottom: 10px !important; gap: 0 !important; }
-  .px-title-logo { font-size: clamp(1.9rem, 7vw, 2.6rem) !important; line-height: 1.05 !important; }
-  .px-title-modebox { margin-top: 8px !important; padding: 8px !important; }
-  .px-title-modebox > div:first-child { font-size: 13px !important; }
-  .px-title-modebox button { min-height: 44px !important; padding: 5px 6px !important; font-size: 12px !important; }
-  .px-title-actions { margin-top: 10px !important; gap: 6px !important; }
-  .px-title-actions button { padding: 8px 10px !important; font-size: 16px !important; }
-  .px-title-press { margin-top: 8px !important; }
-  .px-title-desc { margin-top: 6px !important; font-size: 11px !important; padding: 4px 8px !important; }
-  /* ร้านค้า: สูง 92vh, หัวกะทัดรัด, รายการ flex:1 เลื่อนอิสระ (54 ชิ้น) */
-  .px-shop-panel { max-height: 92vh !important; display: flex !important; flex-direction: column !important; }
-  .px-shop-head { padding: 0 !important; font-size: 12px !important; }
-  .px-shop-head button { height: 36px !important; width: 36px !important; }
-  .px-shop-catsbar { margin-top: 4px !important; padding: 3px !important; }
-  .px-shop-catsbar button { min-height: 26px !important; padding: 2px 6px !important; font-size: 10px !important; }
-  .px-shop-searchrow { margin-top: 4px !important; }
-  .px-shop-searchrow input { padding: 4px 8px !important; font-size: 13px !important; }
-  .px-shop-scroll { flex: 1 !important; overflow-y: auto !important; touch-action: pan-y !important; -webkit-overflow-scrolling: touch; }
-  /* แผงเครื่องมือฝึก: ไม่ลงมาทับจอย/ปุ่มสกิล */
-  .px-train-panel { max-height: 55vh !important; overflow-y: auto !important; touch-action: pan-y !important; }
-  /* แถบตายตอนร้านเปิด: เล็ก ติดบน ไม่บังปุ่มซื้อ */
-  .px-death-strip { font-size: 11px !important; padding: 4px 8px !important; }
 }
