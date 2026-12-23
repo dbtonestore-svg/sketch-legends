@@ -16893,7 +16893,7 @@ export default function App() {
             </div>
           </div>
           )}
-          {isTouch && !touchLayout && !shopOpen && !boardOpen && (
+          {isTouch && !touchLayout && !shopOpen && !boardOpen && (<>
           <button aria-label="โจมตี"
             onPointerDown={e => {
               e.preventDefault();
@@ -16916,7 +16916,7 @@ export default function App() {
                     className="px-turret-btn keep-round flex h-[44px] w-[44px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                     <TowerControl size={22} />
                   </button>
-          )}
+          </>)}
 
           {/* bottom HUD: lifted clear of the screen edge on every size —
               safe-area inset + 0.75rem margin + pb-2 inside, so the R
@@ -17104,15 +17104,6 @@ export default function App() {
                 </div>
               </div>
               <div className="absolute bottom-2 right-2 h-[196px] w-[188px]">
-                <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
-                    onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; } }}
-                    onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                    onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                    onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
-                    className="px-turret-btn keep-round absolute right-0 top-0 flex h-[44px] w-[44px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
-                    <TowerControl size={22} />
-                  </button>
-
                 <button aria-label={`Recall วาร์ปกลับฐาน ${(hud?.recallCd ?? 0) > 0 && (hud?.recallT ?? 0) <= 0 ? `คูลดาวน์ ${Math.ceil(hud?.recallCd ?? 0)} วินาที` : 'พร้อมใช้'}`}
                   title="Recall — วาร์ปกลับจุดเกิด (ร่าย 3 วิ)"
                   onPointerDown={e => { e.preventDefault(); doRecall(); }}
