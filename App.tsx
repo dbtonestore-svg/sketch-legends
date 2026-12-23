@@ -13579,9 +13579,27 @@ export default function App() {
     if (el.requestFullscreen) void el.requestFullscreen().catch(() => {});
     else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
   }, []);
-  /* จอแนวตั้งเหมือนเดิม: ไม่ล็อก orientation, ไม่บังคับ fullscreen
-     ตอนเริ่มเกม — ผู้เล่นถือเครื่องแนวตั้งเล่นได้เลย */
-  const requestLandscapeFullscreen = useCallback(() => {}, []);
+  /* Best-effort landscape on mobile: request fullscreen, then lock the
+     screen orientation to landscape if the browser allows it. Every
+     step is wrapped so a browser that refuses (iOS Safari, desktop,
+     no fullscreen) simply keeps playing normally — never a crash. */
+  const requestLandscapeFullscreen = useCallback(() => {
+    try {
+      if (!window.matchMedia('(pointer: coarse)').matches) return;
+      const el = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+      const go = () => {
+        try {
+          const orient = screen.orientation as unknown as { lock?: (o: string) => Promise<void> };
+          if (orient?.lock) void orient.lock('landscape').catch(() => {});
+        } catch { /* orientation lock unsupported — keep playing */ }
+      };
+      if (!document.fullscreenElement) {
+        if (el.requestFullscreen) { void el.requestFullscreen().then(go).catch(go); }
+        else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); go(); }
+        else go();
+      } else go();
+    } catch { /* fullscreen unsupported — keep playing */ }
+  }, []);
   /* Fake-landscape coordinate helpers: convert client coords to the
      rotated frame's local coords so taps land where they look. */
   const localPoint = useCallback((el: HTMLElement, clientX: number, clientY: number) => {
@@ -13801,7 +13819,7 @@ export default function App() {
       const coarse = window.matchMedia('(pointer: coarse)').matches;
       setIsPortrait(portrait);
       setIsMobile(window.innerWidth <= 820);
-      setIsLandscapePhone(false); /* แนวตั้งอย่างเดียว — ไม่ใช้ layout แนวนอนอีก */
+      setIsLandscapePhone(!portrait && coarse && window.innerWidth <= 950 && window.innerWidth >= 320);
       rotateBlockedRef.current = false;
     };
     update();
@@ -14857,8 +14875,11 @@ export default function App() {
       g.viewW = w; g.viewH = h;
       /* Landscape phone (360–950px wide): zoom by the short height so
          heroes / text stay readable without shrinking to portrait scale. */
-      /* แนวตั้งอย่างเดียว: ซูมตามสัดส่วนจอแนวตั้ง */
-      g.zoom = clamp(Math.min(w / 1280, h / 720), 0.36, 0.82);
+      const landscapePhoneZoom = w > h && w <= 950 && w >= 320
+        && window.matchMedia('(pointer: coarse)').matches;
+      g.zoom = landscapePhoneZoom
+        ? clamp(Math.min(w / 1150, h / 600), 0.45, 0.82)
+        : clamp(Math.min(w / 1280, h / 720), 0.36, 0.82);
       /* mouse screen -> mouseWorldX/Y every frame (camera moves under a
          still mouse); a held skill's aim follows the mouse */
       if (inputRef.current.hasMouse) {
@@ -16844,7 +16865,7 @@ export default function App() {
             </div>
           </div>
           )}
-          {isTouch && !touchLayout && !shopOpen && !boardOpen && (
+          {isTouch && !touchLayout && !shopOpen && !boardOpen && (<>
           <button aria-label="โจมตี"
             onPointerDown={e => {
               e.preventDefault();
@@ -16867,7 +16888,7 @@ export default function App() {
                     className="px-turret-btn keep-round flex h-[44px] w-[44px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                     <TowerControl size={22} />
                   </button>
-          )}
+          </>)}
 
           {/* bottom HUD: lifted clear of the screen edge on every size —
               safe-area inset + 0.75rem margin + pb-2 inside, so the R
@@ -17522,11 +17543,7 @@ export default function App() {
             </div></>
           )}
 
-          {hud?.dead && !hud.over && (shopOpen ? (
-            <div className="px-death-strip pointer-events-none absolute inset-x-0 top-0 z-[90] flex items-center justify-center gap-2 bg-[rgba(224,50,63,0.92)] px-2 py-1 text-[12px] font-extrabold text-white">
-              <Skull size={14} /> คุณล้มลง! เกิดใหม่ใน <b className="num text-base">{hud.respawn}</b> วินาที
-            </div>
-          ) : (
+          {hud?.dead && !hud.over && (
             <div className="pointer-events-none absolute inset-x-0 top-[49%] z-[90] flex -translate-y-1/2 flex-col items-center justify-center px-3">
               <div className="px-panel pop-in w-[min(66vw,400px)] -rotate-1 px-3 py-2 text-center">
                 <Skull size={20} className="mx-auto text-[#e0323f]" />
@@ -17535,7 +17552,7 @@ export default function App() {
                 <div className="mt-1 whitespace-normal text-[11px] leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">ระหว่างรอ เปิดร้านซื้อไอเทมแก้ทาง หรือกดปุ่มตารางคะแนนเพื่อดูไอเทมศัตรู</div>
               </div>
             </div>
-          ))}
+          )}
 
           {hud?.over && (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-[rgba(70,64,52,0.4)] p-4">
