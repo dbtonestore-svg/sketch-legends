@@ -15853,20 +15853,20 @@ export default function App() {
 
       <div className="px-mobile-frame mx-auto h-full w-full">
       {screen === 'title' ? (
-        <div className="px-title-scroll relative h-full w-full overflow-y-auto bg-[#f4efe1]" style={{ touchAction: 'pan-y' }}>
+        <div className="px-title-scroll px-title-screen relative h-full w-full overflow-y-auto bg-[#f4efe1]" style={{ touchAction: 'pan-y' }}>
           <canvas ref={titleCanvasRef} className="absolute inset-0" />
           <div className="pointer-events-none absolute inset-0" style={{ background: 'radial-gradient(900px 520px at 50% 38%, transparent 42%, rgba(244,239,225,0.55) 100%), linear-gradient(180deg, rgba(244,239,225,0.5), transparent 30%, transparent 64%, rgba(244,239,225,0.75))' }} />
           <HeroThumb kind="sword" team="blue" className="pointer-events-none absolute bottom-8 left-6 hidden h-48 w-44 md:block lg:left-16 lg:h-60 lg:w-56" />
           <HeroThumb kind="assassin" team="red" dir={-1} className="pointer-events-none absolute bottom-8 right-6 hidden h-48 w-44 md:block lg:right-16 lg:h-60 lg:w-56" />
-          <div className="relative flex min-h-full flex-col items-center justify-center px-4 py-8 text-center">
+          <div className="px-title-inner relative flex min-h-full flex-col items-center justify-start px-4 py-6 text-center">
             <h1 className="leading-[1.05]">
-              <span className="title-logo block -rotate-2 text-[clamp(3rem,11vw,6.5rem)] font-bold text-[#22201c]">Sketch</span>
-              <span className="title-logo-gold mt-1 block rotate-1 text-[clamp(3rem,11vw,6.5rem)] font-bold text-[#e8a100]">Legends</span>
+              <span className="title-logo px-title-logo block -rotate-2 text-[clamp(3rem,11vw,6.5rem)] font-bold text-[#22201c]">Sketch</span>
+              <span className="title-logo-gold px-title-logo mt-1 block rotate-1 text-[clamp(3rem,11vw,6.5rem)] font-bold text-[#e8a100]">Legends</span>
             </h1>
             <div className="px-panel mt-6 -rotate-1 px-4 py-2 text-sm font-bold sm:text-base">
               <span className="text-[#1d7fd1]">MOBA {gameMode}</span> · {MODE_INFO[gameMode].lanesText} · ป้อมคริสตัล<span className="text-[#1d7fd1]">ฟ้า</span> ปะทะ <span className="text-[#e0323f]">แดง</span>
             </div>
-            <div className="px-panel mt-5 w-full max-w-2xl -rotate-1 p-3">
+            <div className="px-panel px-title-modebox mt-5 w-full max-w-2xl -rotate-1 p-3">
               <div className="text-center text-lg font-extrabold">เลือกโหมด / แมพก่อนเล่น</div>
               <div className="mt-2 grid grid-cols-3 gap-2">
                 {(['5v5', '3v3', '1v1'] as GameMode[]).map(m => {
@@ -15883,7 +15883,7 @@ export default function App() {
               </div>
               <div className="mt-2 text-center text-base font-extrabold text-[#14639f]">โหมดปัจจุบัน: {gameMode} · {MODE_INFO[gameMode].mapName}</div>
             </div>
-            <div className="mt-8 flex w-full max-w-2xl flex-col items-stretch gap-3 px-2 sm:flex-row">
+            <div className="px-title-actions mt-8 flex w-full max-w-2xl flex-col items-stretch gap-3 px-2 sm:flex-row">
               <button onClick={() => { audioRef.current.unlock(); setMpMode('bot'); setRoomDraftMode(false); setMpStatus(''); setScreen('menu'); }}
                 className="px-btn font-hand flex flex-1 -rotate-1 items-center justify-center gap-2 bg-[#ffd60a] px-4 py-4 text-2xl font-bold text-[#22201c]">
                 <Play size={24} fill="currentColor" /> สู้กับบอท
@@ -17400,7 +17400,7 @@ export default function App() {
               onTouchStart={e => e.stopPropagation()}>
               {/* Row 1 — pinned shop header (never scrolls, never under the HUD):
                   title + gold + 48px close button */}
-              <div className="flex shrink-0 items-center gap-1.5" style={{ flexShrink: 0 }}>
+              <div className="px-shop-head flex shrink-0 items-center gap-1.5" style={{ flexShrink: 0 }}>
                 <div className="flex min-w-0 flex-1 items-center gap-1 text-[13px] font-extrabold"><ShoppingBag size={16} className="shrink-0 text-[var(--gold)]" /> <span className="whitespace-nowrap">ร้านค้า • ไอเทมทั้งหมด {ITEMS.length} ชิ้น</span></div>
                 <span className="num flex shrink-0 items-center gap-1 text-sm font-extrabold text-[var(--gold)]"><Coins size={14} /> {hud?.gold ?? 0}</span>
                 <button type="button" aria-label="ปิดร้านค้า" onClick={() => setShopOpen(false)} className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] leading-none text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.55)] active:scale-90"><X size={20} /></button>
@@ -17412,7 +17412,7 @@ export default function App() {
                   of the 8 group buttons is shrink-0 / min-width max-content,
                   so swiping left reaches แทงค์ … แก้แทงค์.
                   < > sit OUTSIDE the strip as a fallback. */}
-              <div className="mt-1.5 flex shrink-0 items-center gap-1 border-2 border-[#222] bg-[#fbf7ea] p-1 shadow-[2px_2px_0_rgba(70,64,52,0.45)]" style={{ flexShrink: 0 }}>
+              <div className="px-shop-catsbar mt-1.5 flex shrink-0 items-center gap-1 border-2 border-[#222] bg-[#fbf7ea] p-1 shadow-[2px_2px_0_rgba(70,64,52,0.45)]" style={{ flexShrink: 0 }}>
                 <button type="button" aria-label="เลื่อนแถบไปทางซ้าย"
                   onClick={() => scrollShopCats(-1)}
                   className="px-shop-arrow flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&lt;</button>
@@ -17445,7 +17445,7 @@ export default function App() {
                   className="px-shop-arrow flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&gt;</button>
               </div>
               {/* ช่องค้นหาไอเทมด้วยชื่อ (ค้นจากไอเทมทั้งหมด) + ปุ่มล้าง */}
-              <div className="mt-1.5 flex shrink-0 items-center gap-1.5" style={{ flexShrink: 0 }}>
+              <div className="px-shop-searchrow mt-1.5 flex shrink-0 items-center gap-1.5" style={{ flexShrink: 0 }}>
                 <label htmlFor="shop-search" className="sr-only">ค้นหาไอเทมด้วยชื่อ</label>
                 <input id="shop-search" type="text" value={shopSearch}
                   onChange={e => setShopSearch(e.target.value)}
@@ -17505,7 +17505,7 @@ export default function App() {
                   const Icon = item.icon;
                   return (
                     <div key={idx}
-                      className={`flex min-h-[40px] w-full items-center gap-1 rounded-xl border px-1.5 py-1 ${isNext ? 'border-[#c07f00] bg-[#fff3c4] shadow-[2px_2px_0_rgba(192,127,0,0.55)]' : owned ? 'border-[#2fae5f] bg-[rgba(61,220,132,0.16)]' : afford ? 'border-[#222]/30 bg-white/55' : 'border-[#222]/15 bg-white/35 opacity-60'}`}>
+                      className={`flex min-h-[48px] w-full items-center gap-1.5 rounded-2xl border px-1.5 py-1.5 ${isNext ? 'border-[#c07f00] bg-[#fff3c4] shadow-[2px_2px_0_rgba(192,127,0,0.55)]' : owned ? 'border-[#2fae5f] bg-[rgba(61,220,132,0.16)]' : afford ? 'border-[#222]/30 bg-white/55' : 'border-[#222]/15 bg-white/35 opacity-60'}`}>
                       <span className="num flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-xl border border-[#222]/30 bg-[#fff3c4] text-[#9a6200]"><Icon size={18} /><span className="text-[8px] font-extrabold leading-none">{shopCat === 'แนะนำ' && !shopSearch.trim() ? `${pos + 1}/6` : item.cat}</span></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-[12px] font-bold leading-tight [overflow-wrap:anywhere]">{shopCat === 'แนะนำ' && !shopSearch.trim() ? `${pos + 1}/6 ` : ''}{item.name} <span className="text-[9px] font-semibold text-[#14639f]">{item.cat}</span>{isNext && <span className="ml-1 rounded bg-[#ffd60a] px-1 py-0.5 text-[9px] font-extrabold text-[#22201c]">ชิ้นถัดไป</span>}</span>
@@ -17543,7 +17543,12 @@ export default function App() {
             </div></>
           )}
 
-          {hud?.dead && !hud.over && (
+          {hud?.dead && !hud.over && (shopOpen ? (
+            /* ร้านเปิดอยู่: แถบเล็กด้านบนสุด ไม่บังปุ่มซื้อของ */
+            <div className="px-death-strip pointer-events-none absolute inset-x-0 top-0 z-[90] flex items-center justify-center gap-2 bg-[rgba(224,50,63,0.92)] px-2 py-1 text-[12px] font-extrabold text-white">
+              <Skull size={14} /> คุณล้มลง! เกิดใหม่ใน <b className="num text-base">{hud.respawn}</b> วินาที
+            </div>
+          ) : (
             <div className="pointer-events-none absolute inset-x-0 top-[49%] z-[90] flex -translate-y-1/2 flex-col items-center justify-center px-3">
               <div className="px-panel pop-in w-[min(66vw,400px)] -rotate-1 px-3 py-2 text-center">
                 <Skull size={20} className="mx-auto text-[#e0323f]" />
@@ -17552,7 +17557,7 @@ export default function App() {
                 <div className="mt-1 whitespace-normal text-[11px] leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">ระหว่างรอ เปิดร้านซื้อไอเทมแก้ทาง หรือกดปุ่มตารางคะแนนเพื่อดูไอเทมศัตรู</div>
               </div>
             </div>
-          )}
+          ))}
 
           {hud?.over && (
             <div className="absolute inset-0 z-50 flex items-center justify-center bg-[rgba(70,64,52,0.4)] p-4">
