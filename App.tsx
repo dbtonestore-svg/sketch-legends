@@ -16906,11 +16906,11 @@ export default function App() {
                 <div ref={trainScrollRef}
                   onScroll={updateTrainScrollState}
                   className="allow-scroll px-panel px-train-panel px-train-scroll max-h-[calc(100dvh-140px)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-2 text-[12px] [@media(min-width:821px)]:max-h-[80dvh]"
-                  {...dragProps('y')}
                   style={{ touchAction: 'none', overscrollBehavior: 'contain', paddingBottom: 24 }}
                   onPointerDown={e => e.stopPropagation()}
                   onTouchStart={e => e.stopPropagation()}
-                  onWheel={e => e.stopPropagation()}>
+                  onWheel={e => e.stopPropagation()}
+                  {...dragProps('y')}>
                   <div className="font-bold">เปลี่ยนฮีโร่ผู้เล่น</div>
                   <div className="mt-1 grid ${touchLayout ? 'grid-cols-3' : 'grid-cols-4'} gap-1">
                     {(Object.keys(HERO_INFO) as HeroKind[]).map(kind => (
