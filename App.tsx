@@ -15512,6 +15512,39 @@ export default function App() {
   /* (scroll state is refreshed by onScroll, category taps and arrow
      presses — no effect needed, and this stays clear of the shopOpen /
      shopCat declarations below) */
+  /* ลากเลื่อนด้วยมือ (JS drag-scroll): ไม่พึ่ง native scroll ของเบราว์เซอร์
+     เพราะบนมือถือ native scroll โดน touch-action / touchmove preventDefault
+     จากชั้นบนบล็อกอยู่ดี — ลากนิ้วบนแผง (แม้เริ่มบนปุ่ม/การ์ด) แล้วเลื่อน
+     scrollTop/scrollLeft เองโดยตรง ส่วนคลิกปกติ (ลากน้อยกว่า 6px) ยังทำงาน
+     เหมือนเดิม ถ้าลากเกิน 6px จะกลืนคลิกทิ้งกันเผลอกดซื้อ/กดปุ่มตอนลาก */
+  const dragRef = useRef<{ id: number; el: HTMLElement; startX: number; startY: number; startTop: number; startLeft: number; moved: boolean } | null>(null);
+  const dragMovedRef = useRef(false);
+  const onDragDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    const el = e.currentTarget as HTMLElement;
+    dragRef.current = { id: e.pointerId, el, startX: e.clientX, startY: e.clientY, startTop: el.scrollTop, startLeft: el.scrollLeft, moved: false };
+  };
+  const onDragMove = (e: React.PointerEvent<HTMLElement>) => {
+    const d = dragRef.current; if (!d || d.id !== e.pointerId) return;
+    const el = d.el;
+    const axis = el.dataset.dragAxis || 'y';
+    const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
+    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) { d.moved = true; dragMovedRef.current = true; }
+    if (!d.moved) return;
+    if (axis === 'x') el.scrollLeft = d.startLeft - dx; else el.scrollTop = d.startTop - dy;
+  };
+  const onDragEnd = (e: React.PointerEvent<HTMLElement>) => {
+    if (dragRef.current?.id === e.pointerId) dragRef.current = null;
+  };
+  const onDragClickCapture = (e: React.MouseEvent<HTMLElement>) => {
+    if (dragMovedRef.current) { e.preventDefault(); e.stopPropagation(); dragMovedRef.current = false; }
+  };
+  const dragProps = (axis: 'y' | 'x') => ({
+    'data-drag-axis': axis,
+    onPointerDown: onDragDown, onPointerMove: onDragMove,
+    onPointerUp: onDragEnd, onPointerCancel: onDragEnd,
+    onClickCapture: onDragClickCapture,
+  });
   /* Shop fallback arrows: move exactly one step in their own strip.
      Category arrows scroll the category strip only (never select,
      never touch the item list); item arrows scroll the item list only. */
@@ -16728,7 +16761,7 @@ export default function App() {
           {/* ===== หน้าตั้งค่าเกม (ปุ่มเฟืองขวาบน) — เกมยังเล่นต่อด้านหลัง ไม่หยุดเวลา ===== */}
           {settingsOpen && (
             <div className="absolute inset-0 z-[95] flex items-center justify-center bg-[rgba(34,32,28,0.55)] p-3" onPointerDown={e => e.stopPropagation()}>
-              <div className="allow-scroll max-h-[92%] w-[min(440px,94vw)] overflow-y-auto border-2 border-[#222] bg-[#fffdf4] p-4 shadow-[5px_5px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '18px 6px 20px 6px / 6px 20px 6px 18px', touchAction: 'pan-y', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
+              <div {...dragProps('y')} className="allow-scroll max-h-[92%] w-[min(440px,94vw)] overflow-y-auto border-2 border-[#222] bg-[#fffdf4] p-4 shadow-[5px_5px_0_rgba(70,64,52,0.55)]" style={{ borderRadius: '18px 6px 20px 6px / 6px 20px 6px 18px', touchAction: 'none', overscrollBehavior: 'contain', WebkitOverflowScrolling: 'touch' }}>
                 <div className="flex items-center justify-between">
                   <div className="text-xl font-extrabold">⚙️ ตั้งค่าเกม</div>
                   <button aria-label="ปิดตั้งค่า" onClick={() => setSettingsOpen(false)} className="flex h-9 w-9 items-center justify-center border-2 border-[#222] bg-[#ffb3ab] transition active:scale-90"><X size={18} /></button>
@@ -16873,7 +16906,8 @@ export default function App() {
                 <div ref={trainScrollRef}
                   onScroll={updateTrainScrollState}
                   className="allow-scroll px-panel px-train-panel px-train-scroll max-h-[calc(100dvh-140px)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-2 text-[12px] [@media(min-width:821px)]:max-h-[80dvh]"
-                  style={{ touchAction: 'pan-y', overscrollBehavior: 'contain', paddingBottom: 24 }}
+                  {...dragProps('y')}
+                  style={{ touchAction: 'none', overscrollBehavior: 'contain', paddingBottom: 24 }}
                   onPointerDown={e => e.stopPropagation()}
                   onTouchStart={e => e.stopPropagation()}
                   onWheel={e => e.stopPropagation()}>
@@ -17642,7 +17676,8 @@ export default function App() {
                   < > sit OUTSIDE the strip as a fallback. */}
               <div className="mt-1.5 flex shrink-0 items-center gap-1 border-2 border-[#222] bg-[#fbf7ea] p-1 shadow-[2px_2px_0_rgba(70,64,52,0.45)]" style={{ flexShrink: 0 }}>
                 <div ref={shopCatRef} className="allow-scroll px-shop-cats flex min-w-0 flex-1 flex-nowrap gap-1.5 overflow-x-auto overflow-y-hidden scroll-px-2 py-0.5"
-                  style={{ display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', overscrollBehaviorX: 'contain', WebkitOverflowScrolling: 'touch' }}>
+                  {...dragProps('x')}
+                  style={{ display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden', touchAction: 'none', overscrollBehaviorX: 'contain', WebkitOverflowScrolling: 'touch' }}>
                   {ITEM_CATS.map(cat => (
                     <button key={cat} type="button"
                       onClick={e => {
@@ -17718,8 +17753,9 @@ export default function App() {
               <div className="relative mt-1.5 flex min-h-0 flex-1 items-stretch gap-1.5" style={{ flex: '1 1 auto', minHeight: 0 }}>
                 <div ref={shopScrollRef} id="shop-item-list"
                   onScroll={updateShopScrollState}
+                  {...dragProps('y')}
                   className="allow-scroll px-shop-scroll min-h-0 w-full min-w-0 flex-1 space-y-1 overflow-y-auto pr-0.5"
-                  style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', touchAction: 'pan-y', overscrollBehavior: 'contain', paddingBottom: 24 }}>
+                  style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', touchAction: 'none', overscrollBehavior: 'contain', paddingBottom: 24 }}>
                 {shopItems.map(({ item, idx, reason }, pos) => {
                   const owned = hud?.items.includes(idx);
                   const afford = (hud?.gold ?? 0) >= item.price;

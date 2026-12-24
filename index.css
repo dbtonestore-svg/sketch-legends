@@ -31,7 +31,22 @@ input, textarea, select { font-size: 16px; }
   .px-mobile-frame .px-menu-hero-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
   .px-mobile-frame .px-keys { grid-template-columns: 1fr !important; }
 }
-
+@media (pointer: coarse) and (orientation: landscape) and (max-width: 950px) {
+  .px-mobile-frame { width: 100%; max-width: none; margin: 0; box-shadow: none; }
+  /* Landscape phone game chrome: keep the top strip slim, the bottom
+     controls low, and the training panel a narrow side column so the
+     field / hero in the middle stays visible. */
+  .px-game .px-touch-top { padding-top: 2px !important; padding-bottom: 2px !important; }
+  .px-game .px-touch-top .px-top-second { margin-top: 2px !important; }
+  .px-game .px-joy { width: 88px !important; height: 88px !important; }
+  .px-game .px-joy-knob { width: 52px !important; height: 52px !important; }
+  .px-game .px-touch-controls { padding-bottom: calc(max(0.5rem, env(safe-area-inset-bottom)) + 0.35rem) !important; }
+  .px-game .px-touch-controls .px-skill-btn { height: 44px !important; }
+  .px-game .px-touch-controls .px-attack-btn { height: 46px !important; width: 46px !important; }
+  .px-game .px-train-wrap { top: 62px !important; width: min(232px, 46vw) !important; }
+  .px-game .px-train-wrap .px-train-panel { max-height: 56dvh !important; }
+  .px-game .px-touch-top .px-minimap-touch { height: 32px !important; width: 56px !important; }
+}
 /* Skill / attack press feedback on touch: visible bounce + colour change */
 .px-skill-btn:active, .px-attack-btn:active { transform: scale(0.88); background: #ffd60a !important; }
 /* Menus / lobby on a landscape phone: keep forms scrollable above the keyboard */
@@ -46,10 +61,7 @@ body { font-family: 'Noto Sans Thai', system-ui, sans-serif; color: var(--ink); 
 canvas { display: block; }
 /* game surface + all controls: no page scroll / pinch zoom / text select
    while playing (viewport meta is set by the host shell) */
-/* touch-action: none เฉพาะ Canvas เกม จอยสติ๊ก และปุ่มสกิล/โจมตีเท่านั้น
-   ห้ามล็อกทั้ง .px-game button — ไม่งั้นร้านค้า/แผงฝึกเลื่อนไม่ได้ */
-.px-game canvas, .px-game .px-joy, .px-game .px-joy-knob,
-.px-game .px-skill-btn, .px-game .px-attack-btn, .px-game .px-turret-btn {
+.px-game, .px-game canvas, .px-game button {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -149,7 +161,7 @@ canvas { display: block; }
    opts back in explicitly — otherwise the ancestor's `none` would
    swallow swipe gestures that start inside the shop. */
 .px-shop-panel { touch-action: auto !important; display: flex; flex-direction: column; max-height: 78dvh; margin-bottom: 8px; box-sizing: border-box; overflow: visible; }
-.px-shop-scroll { touch-action: pan-y !important; overscroll-behavior: contain; overflow-y: auto !important; scrollbar-width: none; flex: 1 1 auto; min-height: 0; padding-bottom: 24px; }
+.px-shop-scroll { touch-action: none !important; overscroll-behavior: contain; overflow: hidden !important; scrollbar-width: none; flex: 1 1 auto; min-height: 0; padding-bottom: 24px; }
 .px-shop-scroll::-webkit-scrollbar { display: none; }
 .px-shop-cats { display: flex; flex-wrap: nowrap; touch-action: pan-x !important; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; overflow-x: auto; overflow-y: hidden; scrollbar-width: auto; scrollbar-color: rgba(192,127,0,0.85) rgba(0,0,0,0.12); }
 .px-shop-cats::-webkit-scrollbar { height: 10px; }
@@ -159,18 +171,18 @@ canvas { display: block; }
    scrolling when the drag starts on a category/buy button, so the shop
    controls opt back into panning (taps still work normally) */
 .px-shop-cats button { touch-action: pan-x manipulation !important; flex-shrink: 0; min-width: max-content; }
-.px-shop-scroll button { touch-action: pan-y !important; }
+.px-shop-scroll button { touch-action: manipulation !important; }
 .px-shop-arrow { touch-action: manipulation !important; }
 /* Training tool panel: its OWN scroll box. The .px-game surface locks
    touch-action:none, so the panel opts back into vertical panning —
    swipes that start on panel buttons must scroll the panel, never the
    game map / joystick / skill buttons. */
-.px-train-scroll { touch-action: pan-y !important; overscroll-behavior: contain; overflow-y: auto !important; scrollbar-width: none; }
+.px-train-scroll { touch-action: none !important; overscroll-behavior: contain; overflow: hidden !important; scrollbar-width: none; }
 .px-train-scroll::-webkit-scrollbar { display: none; }
 .px-train-scroll::-webkit-scrollbar { width: 12px; }
 .px-train-scroll::-webkit-scrollbar-thumb { background: rgba(29,127,209,0.9); border-radius: 9999px; border: 2px solid #222; }
 .px-train-scroll::-webkit-scrollbar-track { background: rgba(0,0,0,0.14); border-radius: 9999px; }
-.px-train-scroll button { touch-action: pan-y !important; }
+.px-train-scroll button { touch-action: manipulation !important; }
 .px-train-panel { touch-action: auto !important; }
 .px-shop-scroll::-webkit-scrollbar { width: 10px; }
 .px-shop-scroll::-webkit-scrollbar-thumb { background: rgba(192,127,0,0.85); border-radius: 9999px; border: 1px solid #222; }
@@ -204,27 +216,30 @@ canvas { display: block; }
 
 /* ===== Mobile Landscape เต็มรูปแบบ ===== */
 html, body, #root {
-  /* ห้าม touch-action: none ที่ root — ไม่งั้นเมนู/ร้าน/แผงฝึกเลื่อนไม่ได้ทั้งหน้า */
-  touch-action: manipulation;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
   overscroll-behavior: none;
 }
-
-
-/* ===== รอบแก้ UI 23 ธ.ค. ===== */
-.px-title-scroll, .px-train-scroll, .px-shop-scroll { overflow-y: auto !important; touch-action: pan-y !important; -webkit-overflow-scrolling: touch; }
-.px-shop-panel { max-height: 68dvh !important; }
-@media (pointer: coarse) {
-  .px-skill-row { display: grid !important; grid-template-columns: repeat(2, 44px) !important; gap: 6px !important; width: auto !important; flex: none !important; }
-  .px-skill-row .px-skill-btn, .px-skill-btn { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
-  .px-attack-btn { width: 56px !important; height: 56px !important; }
-  .px-turret-btn { width: 44px !important; height: 44px !important; border-radius: 9999px !important; }
+.rotate-overlay { display: none; }
+@media (orientation: portrait) and (max-width: 900px) {
+  .rotate-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 99999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    background: #f3ede0;
+    color: #1e1e1e;
+    font-family: "Noto Sans Thai", sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
 }
-
-/* ===== แก้เลื่อนไม่ได้บนมือถือ (ตั้งค่า / ร้านค้า / แผงฝึก) =====
-   ต้นเหตุ: ปุ่มทุกปุ่มโดน touch-action: manipulation จากกฎกลาง
-   ทำให้ปัดนิ้วที่เริ่มบนปุ่มไม่เกิด native scroll เลย — ต้องเริ่มบน
-   พื้นที่ว่างเท่านั้นถึงเลื่อนได้ ทั้ง 3 แผงเนื้อหาแทบทั้งหมดเป็นปุ่ม
-   จึงเลื่อนไม่ได้แทบทุกจุด แก้โดยให้ปุ่มในแผงเลื่อนได้ยอม pan-y */
-.allow-scroll button { touch-action: pan-y !important; }
-.px-shop-cats button { touch-action: pan-x !important; }
-.allow-scroll input[type="range"] { touch-action: pan-y pan-x !important; }
