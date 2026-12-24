@@ -13559,7 +13559,20 @@ export default function App() {
   const [skillScale, setSkillScale] = useState(1);
   const [skillDX, setSkillDX] = useState(0);
   const [skillDY, setSkillDY] = useState(0);
-  const resetSettings = () => { setViewScale(1); setJoyScale(1); setJoyDX(0); setJoyDY(0); setSkillScale(1); setSkillDX(0); setSkillDY(0); };
+  /* ปุ่มแต่ละปุ่มแยกกัน: Q/W/E/R + Recall + โจมตี — ขนาด/ย้าย X/Y อิสระต่อปุ่ม
+     (ค่ากลุ่ม skillScale/skillDX/skillDY เดิมยังอยู่เป็นฐาน ไม่ถูกลบ) */
+  type BtnKey = 'q' | 'w' | 'e' | 'r' | 'recall' | 'attack';
+  const BTN_KEYS: { key: BtnKey; label: string }[] = [
+    { key: 'q', label: 'ปุ่ม Q' }, { key: 'w', label: 'ปุ่ม W' }, { key: 'e', label: 'ปุ่ม E' },
+    { key: 'r', label: 'ปุ่ม R (อันติ)' }, { key: 'recall', label: 'ปุ่ม Recall' }, { key: 'attack', label: 'ปุ่มโจมตี' },
+  ];
+  const BTN_CFG_DEFAULT: Record<BtnKey, { scale: number; dx: number; dy: number }> = {
+    q: { scale: 1, dx: 0, dy: 0 }, w: { scale: 1, dx: 0, dy: 0 }, e: { scale: 1, dx: 0, dy: 0 },
+    r: { scale: 1, dx: 0, dy: 0 }, recall: { scale: 1, dx: 0, dy: 0 }, attack: { scale: 1, dx: 0, dy: 0 },
+  };
+  const [btnCfg, setBtnCfg] = useState<Record<BtnKey, { scale: number; dx: number; dy: number }>>(BTN_CFG_DEFAULT);
+  const btnT = (k: BtnKey) => { const c = btnCfg[k] ?? BTN_CFG_DEFAULT[k]; return `translate(${c.dx}px, ${c.dy}px) scale(${c.scale})`; };
+  const resetSettings = () => { setViewScale(1); setJoyScale(1); setJoyDX(0); setJoyDY(0); setSkillScale(1); setSkillDX(0); setSkillDY(0); setBtnCfg(BTN_CFG_DEFAULT); };
   useEffect(() => { audioRef.current.setMusicMuted(muted); audioRef.current.setMusicVolume(musicVol); }, [muted, musicVol]);
   const [joyKnob, setJoyKnob] = useState({ x: 0, y: 0 });
   const [upgradeFlash, setUpgradeFlash] = useState(-1); /* skill slot just upgraded via HUD + */
@@ -15481,6 +15494,9 @@ export default function App() {
   const trainScrollRef = useRef<HTMLDivElement>(null);
   const [shopScroll, setShopScroll] = useState({ topPct: 0, hPct: 100, canUp: false, canDown: true });
   const [quickBuyOpen, setQuickBuyOpen] = useState(true);
+  /* ซื้อล่วงหน้าแบบ RoV: เลือกชิ้นในร้านค้าไว้ก่อนได้แม้ทองไม่พอ,
+     ซื้อชิ้นอื่นไปก่อนได้โดยไม่ยกเลิก, ทองครบเมื่อไหร่ระบบซื้อให้เอง */
+  const [prebuyIdx, setPrebuyIdx] = useState<number | null>(null);
   /* พับแถบบนจอสัมผัส (แถว HP/ทอง + แถวสกอร์/เวลา) แบบเดียวกับ Quick Buy — พับแล้วเหลือแค่ปุ่ม ▲ แถบบน */
   const [topHudOpen, setTopHudOpen] = useState(true);
   const updateShopScrollState = useCallback(() => {
@@ -15907,18 +15923,35 @@ export default function App() {
     if (qbMsgTimer.current !== null) window.clearTimeout(qbMsgTimer.current);
     qbMsgTimer.current = window.setTimeout(() => setQbMsg(null), 1600);
   };
+  const prebuyItem = prebuyIdx !== null ? ITEMS[prebuyIdx] : null;
+  const prebuyAfford = prebuyItem ? (hud?.gold ?? 0) >= prebuyItem.price : false;
+  /* Quick Buy: ถ้ามีซื้อล่วงหน้าค้างอยู่ ให้แสดง/ซื้อชิ้นนั้นก่อน ไม่งั้นใช้ชิ้นถัดไปในเซ็ตแนะนำ */
+  const qbTargetIdx = prebuyIdx ?? recommendedNext?.item ?? null;
+  const qbTargetItem = prebuyItem ?? recommendedNextItem;
+  const qbTargetAfford = prebuyIdx !== null ? prebuyAfford : recommendedNextAfford;
+  const qbTargetSlotsFull = (hud?.items.length ?? 0) >= 6 && !!qbTargetItem;
+  /* ทองครบชิ้นที่ซื้อล่วงหน้าไว้เมื่อไหร่ = ซื้อให้เองทันที (ไม่ต้องกลับเข้าร้าน) */
+  useEffect(() => {
+    if (prebuyIdx === null || !hud) return;
+    if (hud.items.includes(prebuyIdx)) { setPrebuyIdx(null); return; }
+    if (hud.items.length >= 6) return;
+    if ((hud.gold ?? 0) < ITEMS[prebuyIdx].price) return;
+    const g = gameRef.current; if (!g) return;
+    if (mpRef.current.role === 'guest') { queueAction('buy', prebuyIdx); setPrebuyIdx(null); return; }
+    if (buyItem(g, playerOf(g), prebuyIdx)) setPrebuyIdx(null);
+  }, [hud?.gold, hud?.items, prebuyIdx]);
   const quickBuyTap = () => {
     const g = gameRef.current; if (!g) return;
-    if (!recommendedNext || !recommendedNextItem) return;
-    if (recommendedSlotsFull) { setQbShake(s => s + 1); showQbMsg('ช่องเต็ม', false); return; }
-    if (!recommendedNextAfford) { setQbShake(s => s + 1); showQbMsg('ทองไม่พอ', false); return; }
+    if (qbTargetIdx === null || !qbTargetItem) return;
+    if (qbTargetSlotsFull) { setQbShake(s => s + 1); showQbMsg('ช่องเต็ม', false); return; }
+    if (!qbTargetAfford) { setQbShake(s => s + 1); showQbMsg('ทองไม่พอ', false); return; }
     if (mpRef.current.role === 'guest') {
-      queueAction('buy', recommendedNext.item);
-      showQbMsg(`ซื้อ ${recommendedNextItem.name} แล้ว!`, true);
+      queueAction('buy', qbTargetIdx);
+      showQbMsg(`ซื้อ ${qbTargetItem.name} แล้ว!`, true);
       return;
     }
-    const ok = buyItem(g, playerOf(g), recommendedNext.item);
-    if (ok) showQbMsg(`ซื้อ ${recommendedNextItem.name} แล้ว!`, true);
+    const ok = buyItem(g, playerOf(g), qbTargetIdx);
+    if (ok) { showQbMsg(`ซื้อ ${qbTargetItem.name} แล้ว!`, true); if (prebuyIdx === qbTargetIdx) setPrebuyIdx(null); }
     else { setQbShake(s => s + 1); showQbMsg(g.shopMsg || 'ซื้อไม่ได้', false); }
   };
   const showPortraitLayout = isMobile;
@@ -16732,19 +16765,42 @@ export default function App() {
 
                 <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
                   <div className="text-base font-extrabold">⚔️ ปุ่มสกิล (Q W E R + โจมตี + Recall)</div>
+                  <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">ค่ากลุ่มด้านล่างขยับทั้งกลุ่มเหมือนเดิม · แต่ละปุ่มด้านล่างปรับขนาด/ย้ายได้อิสระทีละปุ่ม</div>
                   <div className="mt-2 space-y-2">
               <label className="block">
-                <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดปุ่มสกิล</span><span className="num">{Math.round(skillScale * 100)}%</span></span>
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ขนาดปุ่มสกิล (ทั้งกลุ่ม)</span><span className="num">{Math.round(skillScale * 100)}%</span></span>
                 <input type="range" min={0.7} max={1.5} step={0.05} value={skillScale} onChange={e => setSkillScale(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>              <label className="block">
-                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ซ้าย ↔ ขวา</span><span className="num">{skillDX}px</span></span>
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ซ้าย ↔ ขวา (ทั้งกลุ่ม)</span><span className="num">{skillDX}px</span></span>
                 <input type="range" min={-120} max={120} step={5} value={skillDX} onChange={e => setSkillDX(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>              <label className="block">
-                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ขึ้น ↕ ลง</span><span className="num">{skillDY}px</span></span>
+                <span className="flex items-center justify-between text-sm font-extrabold"><span>ย้ายปุ่มสกิล ขึ้น ↕ ลง (ทั้งกลุ่ม)</span><span className="num">{skillDY}px</span></span>
                 <input type="range" min={-120} max={120} step={5} value={skillDY} onChange={e => setSkillDY(parseFloat(e.target.value))} className="w-full accent-[#22201c]" />
               </label>
                   </div>
                   <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">ปุ่มสกิลทั้งกลุ่มขยับไปด้วยกัน ทั้งแนวตั้งและแนวนอน</div>
+                </div>
+
+                <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
+                  <div className="text-base font-extrabold">🎯 ปรับแต่ละปุ่มแยกกัน (Q / W / E / R / Recall / โจมตี)</div>
+                  <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">แต่ละปุ่มมี ขนาด + ย้ายซ้ายขวา + ย้ายขึ้นลง ของตัวเอง ไม่กระทบปุ่มอื่น</div>
+                  {BTN_KEYS.map(({ key, label }) => (
+                    <div key={key} className="mt-3 border-t-2 border-dashed border-[#222]/30 pt-2">
+                      <div className="text-sm font-extrabold">{label} <span className="num text-[var(--muted)]">{Math.round(btnCfg[key].scale * 100)}% · {btnCfg[key].dx}px · {btnCfg[key].dy}px</span></div>
+                      <label className="mt-1 block">
+                        <span className="flex items-center justify-between text-xs font-extrabold"><span>ขนาด {label}</span><span className="num">{Math.round(btnCfg[key].scale * 100)}%</span></span>
+                        <input type="range" min={0.5} max={2} step={0.05} value={btnCfg[key].scale} onChange={e => setBtnCfg(c => ({ ...c, [key]: { ...c[key], scale: parseFloat(e.target.value) } }))} className="w-full accent-[#22201c]" />
+                      </label>
+                      <label className="block">
+                        <span className="flex items-center justify-between text-xs font-extrabold"><span>ย้าย {label} ซ้าย ↔ ขวา</span><span className="num">{btnCfg[key].dx}px</span></span>
+                        <input type="range" min={-160} max={160} step={5} value={btnCfg[key].dx} onChange={e => setBtnCfg(c => ({ ...c, [key]: { ...c[key], dx: parseFloat(e.target.value) } }))} className="w-full accent-[#22201c]" />
+                      </label>
+                      <label className="block">
+                        <span className="flex items-center justify-between text-xs font-extrabold"><span>ย้าย {label} ขึ้น ↕ ลง</span><span className="num">{btnCfg[key].dy}px</span></span>
+                        <input type="range" min={-160} max={160} step={5} value={btnCfg[key].dy} onChange={e => setBtnCfg(c => ({ ...c, [key]: { ...c[key], dy: parseFloat(e.target.value) } }))} className="w-full accent-[#22201c]" />
+                      </label>
+                    </div>
+                  ))}
                 </div>
 
                 <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
@@ -17123,7 +17179,7 @@ export default function App() {
                 buttons, so they never overlap the skill buttons or HP bar */}
             <div className={showPortraitLayout ? 'flex flex-wrap items-end justify-end gap-2 pt-8' : 'flex items-end justify-center gap-2 pt-8 sm:gap-2.5 [@media(max-height:500px)]:pt-7'} style={{ transform: `translate(${skillDX}px, ${skillDY}px) scale(${skillScale})`, transformOrigin: 'bottom center' }}>
               {/* Recall (PC): ปุ่มข้างสกิล กด B ก็ได้ — ร่าย 3 วิ คูลดาวน์ 60 วิ แสดงตัวเลขบนปุ่ม */}
-              <div className="relative shrink-0">
+              <div className="relative shrink-0" style={{ transform: btnT('recall') }}>
                 <button aria-label={`Recall วาร์ปกลับฐาน ${(hud?.recallCd ?? 0) > 0 && (hud?.recallT ?? 0) <= 0 ? `คูลดาวน์ ${Math.ceil(hud?.recallCd ?? 0)} วินาที` : 'พร้อมใช้'}`}
                   title="Recall — วาร์ปกลับจุดเกิด (ร่าย 3 วิ ห้ามขยับ/โจมตี/ใช้สกิล โดนดาเมจยกเลิก) ปุ่ม B"
                   onClick={() => doRecall()}
@@ -17160,7 +17216,7 @@ export default function App() {
                 const flash = upgradeFlash === i || castFlash === i;
                 return (
                   <div key={i} className="relative shrink-0"
-                    style={isTouch ? { transform: `translateY(${[0, -20, -20, -4][i]}px)` } : undefined}>
+                    style={{ transform: `${btnT((['q','w','e','r'] as BtnKey[])[i])} ${isTouch ? `translateY(${[0, -20, -20, -4][i]}px)` : ''}` }}>
                     {canUp && (
                       <button type="button"
                         aria-label={`อัปสกิล ${skillKeys[i]} เป็นเลเวล ${lvl + 1} ใช้แต้มสกิล 1 แต้ม`}
@@ -17250,6 +17306,7 @@ export default function App() {
                 <button aria-label={`Recall วาร์ปกลับฐาน ${(hud?.recallCd ?? 0) > 0 && (hud?.recallT ?? 0) <= 0 ? `คูลดาวน์ ${Math.ceil(hud?.recallCd ?? 0)} วินาที` : 'พร้อมใช้'}`}
                   title="Recall — วาร์ปกลับจุดเกิด (ร่าย 3 วิ)"
                   onPointerDown={e => { e.preventDefault(); doRecall(); }}
+                  style={{ transform: btnT('recall') }}
                   className="keep-round absolute bottom-0 right-[68px] flex h-[44px] w-[44px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#dbeafe] text-[#14639f] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                   <Home size={20} />
                   {(hud?.recallT ?? 0) > 0 && (
@@ -17266,6 +17323,7 @@ export default function App() {
                   onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                   onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                   onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                  style={{ transform: btnT('attack') }}
                   className="px-attack-btn keep-round absolute bottom-0 right-0 flex h-[60px] w-[60px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffd60a] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90 active:bg-[#ffe45e]">
                   {heroChoice === 'archer' ? <Crosshair size={26} /> : <Sword size={26} />}
                 </button>
@@ -17298,7 +17356,7 @@ export default function App() {
                   /* arc around the Attack button centre (166,182), r=70 */
                   const [fx, fy] = [[4, 0], [26, 44], [62, 80], [104, 104]][i] as [number, number];
                   return (
-                    <div key={i} className="absolute" style={{ left: fx, bottom: fy }}>
+                    <div key={i} className="absolute" style={{ left: fx, bottom: fy, transform: btnT((['q','w','e','r'] as BtnKey[])[i]) }}>
                       {canUp && (
                         <button type="button" aria-label={`อัปสกิล ${skillKeys[i]} เป็นเลเวล ${lvl + 1} ใช้แต้มสกิล 1 แต้ม`}
                           onPointerDown={e => { e.preventDefault(); e.stopPropagation(); onUpgradeSkill(i); }}
@@ -17373,7 +17431,7 @@ export default function App() {
                     const ult = i === 3;
                     const pct = cd > 0 ? clamp((cd / HERO_MANA[heroChoice].cds[i]) * 100, 0, 100) : 0;
                     return (
-                      <div key={i} className="relative shrink-0">
+                      <div key={i} className="relative shrink-0" style={{ transform: btnT((['q','w','e','r'] as BtnKey[])[i]) }}>
                         {canUp && (
                           <button type="button" aria-label={`อัปสกิล ${skillKeys[i]} เป็นเลเวล ${lvl + 1} ใช้แต้มสกิล 1 แต้ม`}
                             onPointerDown={e => { e.preventDefault(); e.stopPropagation(); onUpgradeSkill(i); }}
@@ -17411,6 +17469,7 @@ export default function App() {
                   <button aria-label={`Recall วาร์ปกลับฐาน ${(hud?.recallCd ?? 0) > 0 && (hud?.recallT ?? 0) <= 0 ? `คูลดาวน์ ${Math.ceil(hud?.recallCd ?? 0)} วินาที` : 'พร้อมใช้'}`}
                     title="Recall — วาร์ปกลับจุดเกิด (ร่าย 3 วิ)"
                     onPointerDown={e => { e.preventDefault(); doRecall(); }}
+                    style={{ transform: btnT('recall') }}
                     className="keep-round relative flex h-[48px] w-[48px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#dbeafe] text-[#14639f] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                     <Home size={22} />
                     {(hud?.recallT ?? 0) > 0 && (
@@ -17432,6 +17491,7 @@ export default function App() {
                     onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                     onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                     onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
+                    style={{ transform: btnT('attack') }}
                     className="px-attack-btn keep-round flex h-[52px] w-[52px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffd60a] text-[#22201c] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90 active:bg-[#ffe45e]">
                     {heroChoice === 'archer' ? <Crosshair size={24} /> : <Sword size={24} />}
                   </button>
@@ -17475,26 +17535,26 @@ export default function App() {
                   <>
                     <button type="button" aria-label="พับซื้อด่วน" aria-expanded={quickBuyOpen} onClick={() => setQuickBuyOpen(false)}
                       className="flex h-11 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-sm font-extrabold leading-none text-[#22201c] active:scale-90">▴</button>
-                    {recommendedNext && recommendedNextItem ? (
+                    {qbTargetItem ? (
                       <span key={`qb-${qbShake}`} className={`flex min-w-0 flex-1 items-center gap-1.5 ${qbShake > 0 ? 'px-qb-shake' : ''}`}>
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#fff3c4] text-[#9a6200]">
-                          {(() => { const Icon = recommendedNextItem.icon; return <Icon size={18} />; })()}
+                          {(() => { const Icon = qbTargetItem.icon; return <Icon size={18} />; })()}
                         </span>
                         <span className="min-w-0 flex-1 leading-tight">
-                          <span className="block truncate text-[11px] font-extrabold leading-tight [overflow-wrap:anywhere]">{recommendedNextPos + 1}/6 · {recommendedNextItem.name}</span>
-                          <span className="num block text-[11px] font-bold leading-tight text-[#9a6200]">{recommendedNextItem.price} ทอง</span>
+                          <span className="block truncate text-[11px] font-extrabold leading-tight [overflow-wrap:anywhere]">{prebuyIdx !== null ? 'ซื้อล่วงหน้า · ' : `${recommendedNextPos + 1}/6 · `}{qbTargetItem.name}</span>
+                          <span className="num block text-[11px] font-bold leading-tight text-[#9a6200]">{qbTargetItem.price} ทอง</span>
                         </span>
                       </span>
                     ) : (
                       <span className="flex min-w-0 flex-1 items-center justify-center text-[11px] font-extrabold leading-tight text-[#1e8a4c]">ครบแล้ว ✓</span>
                     )}
-                    {recommendedNext && recommendedNextItem && (
+                    {qbTargetItem && (
                       <button type="button"
-                        aria-label={recommendedSlotsFull ? 'ช่องไอเทมเต็ม' : recommendedNextAfford ? `ซื้อ ${recommendedNextItem.name} เลย` : `ทองไม่พอ ขาดอีก ${recommendedNextItem.price - hud.gold} ทอง`}
+                        aria-label={qbTargetSlotsFull ? 'ช่องไอเทมเต็ม' : qbTargetAfford ? `ซื้อ ${qbTargetItem.name} เลย` : `ทองไม่พอ ขาดอีก ${qbTargetItem.price - hud.gold} ทอง`}
                         onPointerDown={e => { e.preventDefault(); e.stopPropagation(); quickBuyTap(); }}
                         onClick={e => { e.preventDefault(); e.stopPropagation(); if (e.detail === 0) quickBuyTap(); }}
-                        className={`h-11 shrink-0 touch-none select-none whitespace-nowrap border-2 border-[#222] px-2 text-[11px] font-extrabold leading-tight transition active:scale-95 ${recommendedNextAfford && !recommendedSlotsFull ? 'bg-[#ffd60a] text-[#22201c]' : 'bg-[#d8d2c4] text-[#6f6450]'}`}>
-                        {recommendedSlotsFull ? 'ช่องเต็ม' : recommendedNextAfford ? 'ซื้อเลย' : `ขาดอีก ${recommendedNextItem.price - hud.gold} ทอง`}
+                        className={`h-11 shrink-0 touch-none select-none whitespace-nowrap border-2 border-[#222] px-2 text-[11px] font-extrabold leading-tight transition active:scale-95 ${qbTargetAfford && !qbTargetSlotsFull ? 'bg-[#ffd60a] text-[#22201c]' : 'bg-[#d8d2c4] text-[#6f6450]'}`}>
+                        {qbTargetSlotsFull ? 'ช่องเต็ม' : qbTargetAfford ? 'ซื้อเลย' : `ขาดอีก ${qbTargetItem.price - hud.gold} ทอง`}
                       </button>
                     )}
                     <button type="button" aria-label="เปิดร้านค้า" title="เปิดร้านค้า" onClick={() => setShopOpen(true)}
@@ -17505,12 +17565,12 @@ export default function App() {
                 ) : (
                   <button type="button" aria-label="ขยายซื้อด่วน" aria-expanded={quickBuyOpen} onClick={() => setQuickBuyOpen(true)}
                     className="flex h-11 items-center gap-1.5 whitespace-nowrap px-1.5 text-[11px] font-extrabold leading-none text-[#22201c] active:scale-95">
-                    {recommendedNextItem ? (
+                    {qbTargetItem ? (
                       <>
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-[#222] bg-[#fff3c4] text-[#9a6200]">
-                          {(() => { const Icon = recommendedNextItem.icon; return <Icon size={18} />; })()}
+                          {(() => { const Icon = qbTargetItem.icon; return <Icon size={18} />; })()}
                         </span>
-                        <span className="num text-[#9a6200]">{recommendedNextItem.price} ทอง</span>
+                        <span className="num text-[#9a6200]">{qbTargetItem.price} ทอง</span>
                       </>
                     ) : (
                       <>
@@ -17690,12 +17750,19 @@ export default function App() {
                       className={`flex min-h-[40px] w-full items-center gap-1 rounded-xl border px-1.5 py-1 ${isNext ? 'border-[#c07f00] bg-[#fff3c4] shadow-[2px_2px_0_rgba(192,127,0,0.55)]' : owned ? 'border-[#2fae5f] bg-[rgba(61,220,132,0.16)]' : afford ? 'border-[#222]/30 bg-white/55' : 'border-[#222]/15 bg-white/35 opacity-60'}`}>
                       <span className="num flex h-9 w-9 shrink-0 flex-col items-center justify-center rounded-xl border border-[#222]/30 bg-[#fff3c4] text-[#9a6200]"><Icon size={18} /><span className="text-[8px] font-extrabold leading-none">{shopCat === 'แนะนำ' && !shopSearch.trim() ? `${pos + 1}/6` : item.cat}</span></span>
                       <span className="min-w-0 flex-1">
-                        <span className="block text-[12px] font-bold leading-tight [overflow-wrap:anywhere]">{shopCat === 'แนะนำ' && !shopSearch.trim() ? `${pos + 1}/6 ` : ''}{item.name} <span className="text-[9px] font-semibold text-[#14639f]">{item.cat}</span>{isNext && <span className="ml-1 rounded bg-[#ffd60a] px-1 py-0.5 text-[9px] font-extrabold text-[#22201c]">ชิ้นถัดไป</span>}</span>
+                        <span className="block text-[12px] font-bold leading-tight [overflow-wrap:anywhere]">{shopCat === 'แนะนำ' && !shopSearch.trim() ? `${pos + 1}/6 ` : ''}{item.name} {prebuyIdx === idx && <span className="ml-1 rounded bg-[#7ce7ff] px-1 py-0.5 text-[9px] font-extrabold text-[#123a5e]">ซื้อล่วงหน้า</span>} <span className="text-[9px] font-semibold text-[#14639f]">{item.cat}</span>{isNext && <span className="ml-1 rounded bg-[#ffd60a] px-1 py-0.5 text-[9px] font-extrabold text-[#22201c]">ชิ้นถัดไป</span>}</span>
                         <span className="block text-[10px] leading-snug text-[var(--muted)] [overflow-wrap:anywhere]">{item.desc}</span>
                         {reason && <span className="block text-[10px] font-semibold leading-snug text-[#14639f] [overflow-wrap:anywhere]">แนะนำ: {reason}</span>}
                         <span className="block text-[9px] leading-snug text-[#9a5a00] [overflow-wrap:anywhere]">{item.counter}</span>
                       </span>
                       <span className="num shrink-0 text-sm font-bold text-[#9a6200]">{item.price} ทอง</span>
+                      {!owned && (
+                        <button type="button"
+                          onClick={() => setPrebuyIdx(prebuyIdx === idx ? null : idx)}
+                          className={`relative z-10 h-10 w-[64px] shrink-0 border-2 border-[#222] px-1 text-xs font-extrabold leading-tight transition active:scale-95 ${prebuyIdx === idx ? 'bg-[#7ce7ff] text-[#123a5e]' : 'bg-[#fffdf4] text-[#14639f]'}`}>
+                          {prebuyIdx === idx ? 'ซื้อล่วงหน้าแล้ว ✓' : 'ซื้อล่วงหน้า'}
+                        </button>
+                      )}
                       <button type="button"
                         disabled={owned ? !item.active : !afford}
                         onClick={() => { if (owned && item.active) { const g = gameRef.current; if (g) useActiveItem(g, playerOf(g), idx); } else if (mpRef.current.role === 'guest') queueAction('buy', idx); else { const g = gameRef.current; if (g) buyItem(g, playerOf(g), idx); } }}
