@@ -17426,14 +17426,14 @@ export default function App() {
               })}
             </div>
             <div className={`flex items-end justify-between gap-2 ${portraitTouch ? 'hidden' : ''}`}>
-              <div {...joyHandlers} className={`px-joy pointer-events-auto relative ml-6 flex shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[rgba(251,247,234,0.45)] shadow-[3px_3px_0_rgba(70,64,52,0.55)] ${isLandscapePhone ? 'h-[88px] w-[88px]' : 'h-[112px] w-[112px]'}`} style={{ transform: `translate(${joyDX}px, ${joyDY}px) scale(${joyScale})`, transformOrigin: 'bottom left' }}>
+              <div {...joyHandlers} className={`px-joy pointer-events-auto relative flex shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[rgba(251,247,234,0.45)] shadow-[3px_3px_0_rgba(70,64,52,0.55)] ${isLandscapePhone ? 'h-[88px] w-[88px]' : 'h-[112px] w-[112px]'}`} style={{ transform: `translate(${joyDX}px, ${joyDY}px) scale(${joyScale})`, transformOrigin: 'bottom left' }}>
                 <div className="px-joy-knob flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#222]/60 bg-[rgba(251,247,234,0.85)]"
                   style={{ transform: `translate(${joyKnob.x}px, ${joyKnob.y}px)` }}>
                   <div className="h-6 w-6 rounded-full bg-[#22201c]/70" />
                 </div>
               </div>
-              <div className={isLandscapePhone ? 'pointer-events-auto flex min-w-0 flex-1 items-end justify-end gap-2' : 'pointer-events-auto min-w-0 flex-1'} style={{ transform: `translate(${skillDX}px, ${skillDY}px) scale(${skillScale})`, transformOrigin: 'bottom right' }}>
-                <div className={isLandscapePhone ? 'px-skill-row grid flex-1 grid-cols-4 justify-end gap-1.5' : 'px-skill-row grid grid-cols-4 gap-1.5'}>
+              <div className={isLandscapePhone ? 'pointer-events-auto flex min-w-0 flex-1 items-end gap-2' : 'pointer-events-auto min-w-0 flex-1'} style={{ transform: `translate(${skillDX}px, ${skillDY}px) scale(${skillScale})`, transformOrigin: 'bottom right' }}>
+                <div className={isLandscapePhone ? 'px-skill-row grid flex-1 grid-cols-4 gap-1.5' : 'px-skill-row grid grid-cols-4 gap-1.5'}>
                   {[0, 1, 2, 3].map(i => {
                     const cd = hud?.cds[i] ?? 0;
                     const lvl = hud?.skillLevels[i] ?? (i === 0 ? 1 : 0);
