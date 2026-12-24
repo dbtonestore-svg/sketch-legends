@@ -2407,6 +2407,8 @@ function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys'
     return;
   }
   let amt = raw, crit = false;
+  /* Nexus: สกิลฮีโร่เข้าแค่ 50% (ยกเว้นตรายางคงเดิม) — ตีธรรมดา/สมุน/ครีปเข้าเต็ม */
+  if (target.kind === 'base' && skillDmg && src?.isHero && src.kind !== 'stamp') amt *= 0.5;
   /* ตีธรรมดาใส่ป้อม (ฮีโร่): คิดจากไอเทมเท่านั้น ไม่คิดพลังโจมตีพื้นฐาน
      ไม่มีไอเทมโจมตี = 6 (เบามาก) · มี AD/AP จากไอเทม = แรงตามไอเทม
      เจาะเกราะ/เจาะเวทของไอเทมทำงานต่อในสูตร resist ด้านล่างตามเดิม */
@@ -13381,7 +13383,7 @@ const HERO_ICONS: Record<HeroKind, LucideIcon> = {
   sword: Sword, archer: Crosshair, bluemage: Sparkles, shield: ShieldHalf,
   healer: HeartPulse, assassin: Ghost, hammer: Hammer, mage: Flame,
   sling: Target, tape: Shield, scissor: Scissors, stamp: Stamp, sharpener: Axe,
-  glue: Sparkles,
+  glue: Sparkles, liquid: Droplets, clay: Shield, pin: Target, binder: Hammer,
 } as Record<HeroKind, LucideIcon>;
 /* ===== วงระยะโจมตีปกติ (แสดงผลอย่างเดียว ไม่แตะค่าจริง) =====
    รัศมี = u.range / HERO_INFO.range เดิมของตัวนั้นเป๊ะ
