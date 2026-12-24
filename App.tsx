@@ -15517,15 +15517,15 @@ export default function App() {
      จากชั้นบนบล็อกอยู่ดี — ลากนิ้วบนแผง (แม้เริ่มบนปุ่ม/การ์ด) แล้วเลื่อน
      scrollTop/scrollLeft เองโดยตรง ส่วนคลิกปกติ (ลากน้อยกว่า 6px) ยังทำงาน
      เหมือนเดิม ถ้าลากเกิน 6px จะกลืนคลิกทิ้งกันเผลอกดซื้อ/กดปุ่มตอนลาก */
-  const dragRef = useRef<{ id: number; el: HTMLElement; startX: number; startY: number; startTop: number; startLeft: number; moved: boolean } | null>(null);
+  const panelDragRef = useRef<{ id: number; el: HTMLElement; startX: number; startY: number; startTop: number; startLeft: number; moved: boolean } | null>(null);
   const dragMovedRef = useRef(false);
   const onDragDown = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     const el = e.currentTarget as HTMLElement;
-    dragRef.current = { id: e.pointerId, el, startX: e.clientX, startY: e.clientY, startTop: el.scrollTop, startLeft: el.scrollLeft, moved: false };
+    panelDragRef.current = { id: e.pointerId, el, startX: e.clientX, startY: e.clientY, startTop: el.scrollTop, startLeft: el.scrollLeft, moved: false };
   };
   const onDragMove = (e: React.PointerEvent<HTMLElement>) => {
-    const d = dragRef.current; if (!d || d.id !== e.pointerId) return;
+    const d = panelDragRef.current; if (!d || d.id !== e.pointerId) return;
     const el = d.el;
     const axis = el.dataset.dragAxis || 'y';
     const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
@@ -15534,7 +15534,7 @@ export default function App() {
     if (axis === 'x') el.scrollLeft = d.startLeft - dx; else el.scrollTop = d.startTop - dy;
   };
   const onDragEnd = (e: React.PointerEvent<HTMLElement>) => {
-    if (dragRef.current?.id === e.pointerId) dragRef.current = null;
+    if (panelDragRef.current?.id === e.pointerId) panelDragRef.current = null;
   };
   const onDragClickCapture = (e: React.MouseEvent<HTMLElement>) => {
     if (dragMovedRef.current) { e.preventDefault(); e.stopPropagation(); dragMovedRef.current = false; }
