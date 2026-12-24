@@ -16506,7 +16506,7 @@ export default function App() {
         </div>
       ) : (
         <div className="px-ui px-game relative h-full w-full select-none overflow-clip overscroll-none bg-[#1c1a16]"
-          style={shopOpen ? { touchAction: 'auto' } : { touchAction: 'none' }}
+          style={(shopOpen || settingsOpen || (training && trainPanelOpen) || boardOpen) ? { touchAction: 'auto' } : { touchAction: 'none' }}
           onContextMenu={e => e.preventDefault()}
           onWheel={e => {
             const g = gameRef.current;
