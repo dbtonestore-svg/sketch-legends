@@ -13561,14 +13561,14 @@ export default function App() {
   const [skillDY, setSkillDY] = useState(0);
   /* ปุ่มแต่ละปุ่มแยกกัน: Q/W/E/R + Recall + โจมตี — ขนาด/ย้าย X/Y อิสระต่อปุ่ม
      (ค่ากลุ่ม skillScale/skillDX/skillDY เดิมยังอยู่เป็นฐาน ไม่ถูกลบ) */
-  type BtnKey = 'q' | 'w' | 'e' | 'r' | 'recall' | 'attack';
+  type BtnKey = 'q' | 'w' | 'e' | 'r' | 'recall' | 'attack' | 'turret';
   const BTN_KEYS: { key: BtnKey; label: string }[] = [
     { key: 'q', label: 'ปุ่ม Q' }, { key: 'w', label: 'ปุ่ม W' }, { key: 'e', label: 'ปุ่ม E' },
-    { key: 'r', label: 'ปุ่ม R (อันติ)' }, { key: 'recall', label: 'ปุ่ม Recall' }, { key: 'attack', label: 'ปุ่มโจมตี' },
+    { key: 'r', label: 'ปุ่ม R (อันติ)' }, { key: 'recall', label: 'ปุ่ม Recall' }, { key: 'attack', label: 'ปุ่มโจมตี' }, { key: 'turret', label: 'ปุ่มโจมตีป้อม' },
   ];
   const BTN_CFG_DEFAULT: Record<BtnKey, { scale: number; dx: number; dy: number }> = {
     q: { scale: 1, dx: 0, dy: 0 }, w: { scale: 1, dx: 0, dy: 0 }, e: { scale: 1, dx: 0, dy: 0 },
-    r: { scale: 1, dx: 0, dy: 0 }, recall: { scale: 1, dx: 0, dy: 0 }, attack: { scale: 1, dx: 0, dy: 0 },
+    r: { scale: 1, dx: 0, dy: 0 }, recall: { scale: 1, dx: 0, dy: 0 }, attack: { scale: 1, dx: 0, dy: 0 }, turret: { scale: 1, dx: 0, dy: 0 },
   };
   const [btnCfg, setBtnCfg] = useState<Record<BtnKey, { scale: number; dx: number; dy: number }>>(BTN_CFG_DEFAULT);
   const btnT = (k: BtnKey) => { const c = btnCfg[k] ?? BTN_CFG_DEFAULT[k]; return `translate(${c.dx}px, ${c.dy}px) scale(${c.scale})`; };
@@ -16764,7 +16764,7 @@ export default function App() {
                 </div>
 
                 <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
-                  <div className="text-base font-extrabold">⚔️ ปุ่มสกิล (Q W E R + โจมตี + Recall)</div>
+                  <div className="text-base font-extrabold">⚔️ ปุ่มสกิล (Q W E R + โจมตี + Recall + โจมตีป้อม)</div>
                   <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">ค่ากลุ่มด้านล่างขยับทั้งกลุ่มเหมือนเดิม · แต่ละปุ่มด้านล่างปรับขนาด/ย้ายได้อิสระทีละปุ่ม</div>
                   <div className="mt-2 space-y-2">
               <label className="block">
@@ -16782,7 +16782,7 @@ export default function App() {
                 </div>
 
                 <div className="mt-3 border-2 border-[#222] bg-[#fbf7ea] p-3">
-                  <div className="text-base font-extrabold">🎯 ปรับแต่ละปุ่มแยกกัน (Q / W / E / R / Recall / โจมตี)</div>
+                  <div className="text-base font-extrabold">🎯 ปรับแต่ละปุ่มแยกกัน (Q / W / E / R / Recall / โจมตี / โจมตีป้อม)</div>
                   <div className="mt-1 text-[11px] font-bold text-[var(--muted)]">แต่ละปุ่มมี ขนาด + ย้ายซ้ายขวา + ย้ายขึ้นลง ของตัวเอง ไม่กระทบปุ่มอื่น</div>
                   {BTN_KEYS.map(({ key, label }) => (
                     <div key={key} className="mt-3 border-t-2 border-dashed border-[#222]/30 pt-2">
@@ -16872,7 +16872,7 @@ export default function App() {
 
                 <div ref={trainScrollRef}
                   onScroll={updateTrainScrollState}
-                  className="px-panel px-train-panel px-train-scroll max-h-[calc(100dvh-140px)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-2 text-[12px] [@media(min-width:821px)]:max-h-[80dvh]"
+                  className="allow-scroll px-panel px-train-panel px-train-scroll max-h-[calc(100dvh-140px)] min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-2 text-[12px] [@media(min-width:821px)]:max-h-[80dvh]"
                   style={{ touchAction: 'pan-y', overscrollBehavior: 'contain', paddingBottom: 24 }}
                   onPointerDown={e => e.stopPropagation()}
                   onTouchStart={e => e.stopPropagation()}
@@ -17061,23 +17061,6 @@ export default function App() {
                     เดิน: คลิกขวา / ลูกศร / จอยซ้าย · สกิล Q W E R เล็งเมาส์ · คลิกซ้ายโจมตี
                   </div>
                 </div>
-                {/* ▲▼ arrows: OUTSIDE the panel list on its right edge (never
-                    over a hero/spawn button), 44px+ targets, hold to repeat,
-                    disabled/dimmed at both ends */}
-                <div className="z-10 flex w-11 shrink-0 flex-col items-center gap-1 bg-[var(--surface)] py-0.5 sm:w-12" style={{ flexShrink: 0, height: '100%', position: 'sticky', top: 0 }}
-                  onPointerDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}>
-                  <button type="button" aria-label="เลื่อนแผงฝึกขึ้น" disabled={!trainScroll.top}
-                    onPointerDown={e => startTrainHold(-1, e)}
-                    onPointerUp={() => stopTrainHold()} onPointerCancel={() => stopTrainHold()} onPointerLeave={() => stopTrainHold()}
-                    style={{ touchAction: 'manipulation' }}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#7ce7ff] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▲</button>
-                  <div className="min-h-0 flex-1" />
-                  <button type="button" aria-label="เลื่อนแผงฝึกลง" disabled={!trainScroll.bottom}
-                    onPointerDown={e => startTrainHold(1, e)}
-                    onPointerUp={() => stopTrainHold()} onPointerCancel={() => stopTrainHold()} onPointerLeave={() => stopTrainHold()}
-                    style={{ touchAction: 'manipulation' }}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#7ce7ff] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▼</button>
-                </div>
                 </div>
               )}
             </div>
@@ -17112,6 +17095,7 @@ export default function App() {
                     onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                    style={{ transform: btnT('turret') }}
                     className="px-turret-btn keep-round flex h-[44px] w-[44px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                     <TowerControl size={22} />
                   </button>
@@ -17335,7 +17319,8 @@ export default function App() {
                   onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                   onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                   onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
-                  className="px-turret-btn keep-round absolute bottom-[60px] right-[6px] flex h-[44px] w-[44px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
+                  style={{ transform: btnT('turret') }}
+                    className="px-turret-btn keep-round absolute bottom-[60px] right-[6px] flex h-[44px] w-[44px] touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                   <TowerControl size={22} />
                 </button>
                 {[0, 1, 2, 3].map(i => {
@@ -17500,6 +17485,7 @@ export default function App() {
                     onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
+                    style={{ transform: btnT('turret') }}
                     className="px-turret-btn keep-round flex h-[44px] w-[44px] shrink-0 touch-none select-none items-center justify-center rounded-full border-2 border-[#222] bg-[#ffb3ab] text-[#7a1f2b] shadow-[3px_3px_0_rgba(70,64,52,0.6)] transition active:scale-90">
                     <TowerControl size={22} />
                   </button>
@@ -17655,10 +17641,7 @@ export default function App() {
                   so swiping left reaches แทงค์ … แก้แทงค์.
                   < > sit OUTSIDE the strip as a fallback. */}
               <div className="mt-1.5 flex shrink-0 items-center gap-1 border-2 border-[#222] bg-[#fbf7ea] p-1 shadow-[2px_2px_0_rgba(70,64,52,0.45)]" style={{ flexShrink: 0 }}>
-                <button type="button" aria-label="เลื่อนแถบไปทางซ้าย"
-                  onClick={() => scrollShopCats(-1)}
-                  className="px-shop-arrow flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#222] bg-[#fffdf4] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&lt;</button>
-                <div ref={shopCatRef} className="px-shop-cats flex min-w-0 flex-1 flex-nowrap gap-1.5 overflow-x-auto overflow-y-hidden scroll-px-2 py-0.5"
+                <div ref={shopCatRef} className="allow-scroll px-shop-cats flex min-w-0 flex-1 flex-nowrap gap-1.5 overflow-x-auto overflow-y-hidden scroll-px-2 py-0.5"
                   style={{ display: 'flex', flexWrap: 'nowrap', overflowX: 'auto', overflowY: 'hidden', touchAction: 'pan-x', overscrollBehaviorX: 'contain', WebkitOverflowScrolling: 'touch' }}>
                   {ITEM_CATS.map(cat => (
                     <button key={cat} type="button"
@@ -17682,9 +17665,6 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                <button type="button" aria-label="เลื่อนแถบไปทางขวา"
-                  onClick={() => scrollShopCats(1)}
-                  className="px-shop-arrow flex h-7 w-7 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-sm font-extrabold leading-none text-[#22201c] active:scale-95">&gt;</button>
               </div>
               {/* ช่องค้นหาไอเทมด้วยชื่อ (ค้นจากไอเทมทั้งหมด) + ปุ่มล้าง */}
               <div className="mt-1.5 flex shrink-0 items-center gap-1.5" style={{ flexShrink: 0 }}>
@@ -17738,7 +17718,7 @@ export default function App() {
               <div className="relative mt-1.5 flex min-h-0 flex-1 items-stretch gap-1.5" style={{ flex: '1 1 auto', minHeight: 0 }}>
                 <div ref={shopScrollRef} id="shop-item-list"
                   onScroll={updateShopScrollState}
-                  className="px-shop-scroll min-h-0 w-full min-w-0 flex-1 space-y-1 overflow-y-auto pr-0.5"
+                  className="allow-scroll px-shop-scroll min-h-0 w-full min-w-0 flex-1 space-y-1 overflow-y-auto pr-0.5"
                   style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', touchAction: 'pan-y', overscrollBehavior: 'contain', paddingBottom: 24 }}>
                 {shopItems.map(({ item, idx, reason }, pos) => {
                   const owned = hud?.items.includes(idx);
@@ -17775,18 +17755,6 @@ export default function App() {
                   {hud?.shopMsg && <div className="pt-1 text-center text-sm font-bold text-[#9a6200]">{hud.shopMsg}</div>}
                   <div className="text-center text-[11px] text-[var(--muted)]">ทองจากลาสครีป คิล แอสซิสต์ ป้อม มอนสเตอร์ป่า และทองไหลตามเวลา · เปิด/ปิดด้วยปุ่มร้านค้า</div>
                   <div style={{ height: 24 }} />
-                </div>
-                {/* ▲▼ arrows: OUTSIDE the list on its right edge (never over a
-                    buy button), 44px+ targets, disabled/dimmed at both ends */}
-                <div className="z-10 flex w-11 shrink-0 flex-col items-center gap-1 bg-[var(--surface)] py-0.5 sm:w-12" style={{ flexShrink: 0, height: '100%', position: 'sticky', top: 0 }}
-                  onPointerDown={e => e.stopPropagation()} onTouchStart={e => e.stopPropagation()}>
-                  <button type="button" aria-label="เลื่อนรายการไอเทมขึ้น" disabled={!shopScroll.canUp}
-                    onClick={() => scrollShopItems(-1)}
-                    className="px-shop-arrow flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▲</button>
-                  <div className="min-h-0 flex-1" />
-                  <button type="button" aria-label="เลื่อนรายการไอเทมลง" disabled={!shopScroll.canDown}
-                    onClick={() => scrollShopItems(1)}
-                    className="px-shop-arrow flex h-11 w-11 shrink-0 items-center justify-center border-2 border-[#222] bg-[#ffd60a] text-lg font-extrabold leading-none text-[#22201c] shadow-[2px_2px_0_rgba(70,64,52,0.55)] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 sm:h-14 sm:w-14">▼</button>
                 </div>
               </div>
             </div></>
