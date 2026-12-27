@@ -161,8 +161,7 @@ canvas { display: block; }
    opts back in explicitly — otherwise the ancestor's `none` would
    swallow swipe gestures that start inside the shop. */
 .px-shop-panel { touch-action: auto !important; display: flex; flex-direction: column; max-height: 78dvh; margin-bottom: 8px; box-sizing: border-box; overflow: visible; }
-.px-shop-scroll { touch-action: none !important; overscroll-behavior: contain; overflow: hidden !important; scrollbar-width: none; flex: 1 1 auto; min-height: 0; padding-bottom: 24px; }
-.px-shop-scroll::-webkit-scrollbar { display: none; }
+.px-shop-scroll { touch-action: pan-y !important; overscroll-behavior: contain; overflow-x: hidden; overflow-y: auto; flex: 1 1 auto; min-height: 0; padding-bottom: 24px; }
 .px-shop-cats { display: flex; flex-wrap: nowrap; touch-action: pan-x !important; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; overflow-x: auto; overflow-y: hidden; scrollbar-width: auto; scrollbar-color: rgba(192,127,0,0.85) rgba(0,0,0,0.12); }
 .px-shop-cats::-webkit-scrollbar { height: 10px; }
 .px-shop-cats::-webkit-scrollbar-thumb { background: rgba(192,127,0,0.85); border-radius: 9999px; border: 1px solid #222; }
@@ -243,3 +242,6 @@ html, body, #root {
     -webkit-user-select: none;
   }
 }
+
+/* มือถือแนวนอน: ร้านค้าใช้ความสูงเต็มจอ */
+@media (max-height: 500px) { .px-shop-panel { top: 4px !important; max-height: calc(100dvh - 8px) !important; } }
