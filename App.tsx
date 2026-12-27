@@ -1573,7 +1573,7 @@ interface Unit {
   pathPts?: [number, number][]; pathI?: number;
   pathTx?: number; pathTy?: number; pathT?: number;
 }
-interface Proj { x: number; y: number; vx: number; vy: number; team: Team; srcId: number; dmg: number; kind: string; color: string; radius: number; pierce: boolean; life: number; maxLife: number; targetId: number; explode: number; dtype: 'phys' | 'magic'; hitIds: Set<number>; bounces?: number; pull?: boolean; stunRoll?: boolean; skill?: boolean; targetX?: number; targetY?: number; }
+interface Proj { overWall?: boolean; x: number; y: number; vx: number; vy: number; team: Team; srcId: number; dmg: number; kind: string; color: string; radius: number; pierce: boolean; life: number; maxLife: number; targetId: number; explode: number; dtype: 'phys' | 'magic'; hitIds: Set<number>; bounces?: number; pull?: boolean; stunRoll?: boolean; skill?: boolean; targetX?: number; targetY?: number; }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; maxLife: number; color: string; size: number; grav: number; }
 interface FloatText { x: number; y: number; vy: number; life: number; text: string; color: string; size: number; }
 interface Beam { x1: number; y1: number; x2: number; y2: number; life: number; maxLife: number; color: string; width: number; h1?: number; h2?: number; }
@@ -1787,6 +1787,29 @@ const RED_SLOTS: SlotDef[] = [
   { kind: 'sling', lane: 2, role: 'แครี่เลนล่าง' },
   { kind: 'tape', lane: 2, role: 'ซัพพอร์ตเลนล่าง' },
 ];
+/* ฮีโร่ที่สุ่มลงได้ในแต่ละช่อง: บน, ป่า, กลาง, แครี่, ซัพพอร์ต */
+const ROLE_POOLS: HeroKind[][] = [
+  ['shield', 'hammer', 'sharpener', 'clay', 'binder', 'sword'],
+  ['assassin', 'sword', 'scissor'],
+  ['bluemage', 'mage', 'stamp', 'glue'],
+  ['archer', 'sling', 'pin'],
+  ['healer', 'tape', 'liquid'],
+];
+/* เติมช่องว่าง (null) ของทั้งสองทีมให้ตรงตำแหน่ง ไม่ซ้ำกัน
+   ช่องที่มีฮีโร่อยู่แล้วคงเดิม · 1v1 ไม่มีตำแหน่ง สุ่มได้ทุกตัว */
+function randomByRole(mine: (HeroKind | null)[], foe: (HeroKind | null)[]): { mine: HeroKind[]; foe: HeroKind[] } {
+  const all = Object.keys(HERO_INFO) as HeroKind[];
+  const used = new Set<HeroKind>([...mine, ...foe].filter((k): k is HeroKind => !!k));
+  const pick = (slot: number): HeroKind => {
+    let pool = (mine.length === 1 ? all : ROLE_POOLS[slot]).filter(k => !used.has(k));
+    /* ตำแหน่งนี้ถูกล็อกใช้หมดแล้ว: ใช้ตัวอื่นที่ยังว่าง */
+    if (!pool.length) pool = all.filter(k => !used.has(k));
+    const k = pool[Math.floor(Math.random() * pool.length)];
+    used.add(k);
+    return k;
+  };
+  return { mine: mine.map((k, i) => k ?? pick(i)), foe: foe.map((k, i) => k ?? pick(i)) };
+}
 function slotForPlayer(hero: HeroKind): number {
   if (hero === 'shield' || hero === 'hammer' || hero === 'sharpener' || hero === 'clay' || hero === 'binder') return 0;
   if (hero === 'assassin' || hero === 'sword' || hero === 'scissor') return 1;
@@ -2593,14 +2616,16 @@ function killX(g: G, src: Unit | null, target: Unit) {
 
 function fireProj(g: G, src: Unit, target: Unit, dmg: number, kind: string, color: string, speed = 640, dtype: 'phys' | 'magic' = 'phys') {
   const a = Math.atan2(target.y - 44 - (src.y - 56), target.x - src.x);
-  g.projs.push({ x: src.x, y: src.y - 58, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, team: src.team, srcId: src.id, dmg, kind, color, radius: 8, pierce: false, life: 0, maxLife: 1.8, targetId: target.id, explode: 0, dtype, hitIds: new Set(), skill: SKILL_CAST_ID === src.id });
+  g.projs.push({ x: src.x, y: src.y - 58, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed, team: src.team, srcId: src.id, dmg, kind, color, radius: 8, pierce: false, life: 0, maxLife: 1.8, targetId: target.id, explode: 0, dtype, hitIds: new Set(), skill: SKILL_CAST_ID === src.id, overWall: SKILL_CAST_ID !== src.id && shootsOverWalls(src) });
 }
 const heroDtype = (u: Unit): 'phys' | 'magic' => u.isHero ? HERO_INFO[u.kind as HeroKind].dtype : 'phys';
 const skillScale = (u: Unit) => heroDtype(u) === 'magic' ? u.ap : (u.dmg - (u.isHero ? HERO_INFO[u.kind as HeroKind].dmg : 0)) * 0.7;
 
+/* ฮีโร่ระยะไกล (ระยะพื้นฐาน >= 180) ยิงข้ามกำแพงหินได้ · ระยะประชิดยังตีทะลุไม่ได้ */
+const shootsOverWalls = (u: Unit) => u.isHero && HERO_INFO[u.kind as HeroKind].range >= 180;
 function basicAttack(g: G, u: Unit, target: Unit) {
   /* ตีทะลุกำแพงหินไม่ได้ (ป้อม/ฐานยิงข้ามกำแพงได้ตามเดิม) */
-  if (wallsActive && !isStructure(u) && losBlocked(u.x, u.y, target.x, target.y, 38)) return;
+  if (wallsActive && !isStructure(u) && !shootsOverWalls(u) && losBlocked(u.x, u.y, target.x, target.y, 38)) return;
   /* นักบุญลิควิด Q ป้ายลบคำผิด: Blind — โจมตีปกติพลาด (miss) ทั้งหมด
      ไม่โดนป้อม/ฐาน (ป้อมไม่ใช่โจมตีปกติของฮีโร่) */
   if ((u.blindT ?? 0) > 0 && !isStructure(target)) {
@@ -4892,7 +4917,7 @@ function engage(g: G, u: Unit, target: Unit, dt: number) {
   const d = dist(u.x, u.y, target.x, target.y);
   const keep = u.range > 200 ? u.range * 0.82 : u.range;
   /* กำแพงหินคั่นอยู่: เดินอ้อมไปหาก่อน ไม่ยืนตีทะลุกำแพง */
-  const walled = wallsActive && losBlocked(u.x, u.y, target.x, target.y, 42);
+  const walled = wallsActive && !shootsOverWalls(u) && losBlocked(u.x, u.y, target.x, target.y, 42);
   /* BUGFIX ขอบแมพ: เป้าเป็นป้อม/ฐาน = เดินตามเลนไปจุดยืนตีบนเส้นเลน
      ห้ามเดินเส้นตรงเข้าพิกัดป้อมเด็ดขาด (ป้อมชิดขอบแมพ = เดินเฉียง
      ติดขอบ) ถึงระยะตีแล้วหยุดยิง ไม่เดินเลยป้อมไป */
@@ -5839,7 +5864,7 @@ function updateGame(g: G, dt: number, input: Input) {
     }
     if (pr.life >= 99) continue;
     /* กระสุนชนกำแพงหินหยุดที่กำแพง (ยกเว้นสกิล pierce ที่ระบุว่าทะลุได้เดิม) */
-    if (wallsActive && !pr.pierce) {
+    if (wallsActive && !pr.pierce && !pr.overWall) {
       for (const w of WALLS) {
         if (pr.x < Math.min(w.x1, w.x2) - 70 || pr.x > Math.max(w.x1, w.x2) + 70
           || pr.y + 46 < Math.min(w.y1, w.y2) - 70 || pr.y + 46 > Math.max(w.y1, w.y2) + 70) continue;
@@ -13063,7 +13088,7 @@ function previewLocalAttack(g: G, p: Unit) {
   if (!turretHold && tapSeq <= (g.attackTapFiredSeq ?? 0)) return;
   if (!target) target = nearestAttackable(g, p, 640);
   if (!target || dist(p.x, p.y, target.x, target.y) > p.range + target.radius * 0.7 + 8) return;
-  if (wallsActive && losBlocked(p.x, p.y, target.x, target.y, 38)) return;
+  if (wallsActive && !shootsOverWalls(p) && losBlocked(p.x, p.y, target.x, target.y, 38)) return;
   p.facing = Math.atan2(target.y - p.y, target.x - p.x);
   faceDirFromDx(p, target.x - p.x);
   poseHold(g);
@@ -14109,13 +14134,13 @@ export default function App() {
     /* one press = a fresh unique 5v5 (no hero on both teams); slots the
        player locked by hand keep their hero, only free slots re-randomise,
        so pressing again re-randomises the whole game except locked slots */
-    const kinds = Object.keys(HERO_INFO) as HeroKind[];
     const lockedHeroes = new Set<HeroKind>();
     draftMine.forEach((k, i) => { if (draftLocks.mine[i] && k) lockedHeroes.add(k); });
     draftFoe.forEach((k, i) => { if (draftLocks.foe[i] && k) lockedHeroes.add(k); });
-    const pool = kinds.filter(k => !lockedHeroes.has(k)).sort(() => Math.random() - 0.5);
-    const mine = draftMine.map((k, i) => (draftLocks.mine[i] && k ? k : (pool.shift() ?? k ?? kinds[0])));
-    const foe = draftFoe.map((k, i) => (draftLocks.foe[i] && k ? k : (pool.shift() ?? k ?? kinds[1])));
+    const { mine, foe } = randomByRole(
+      draftMine.map((k, i) => (draftLocks.mine[i] ? k : null)),
+      draftFoe.map((k, i) => (draftLocks.foe[i] ? k : null)),
+    );
     setDraftMine(mine); setDraftFoe(foe);
     setHeroChoice(mine[playerSlot]);
     setDraftSel(null);
@@ -14133,13 +14158,8 @@ export default function App() {
   }, [playerSlot, gameMode]);
   /* never start with an empty slot: fill gaps randomly and say so */
   const filledDraft = useCallback((): { mine: HeroKind[]; foe: HeroKind[] } => {
-    const kinds = Object.keys(HERO_INFO) as HeroKind[];
-    const used = new Set<HeroKind>([...draftMine, ...draftFoe].filter((k): k is HeroKind => !!k));
-    const pool = kinds.filter(k => !used.has(k)).sort(() => Math.random() - 0.5);
-    const rnd = () => pool.shift() ?? kinds[Math.floor(Math.random() * kinds.length)];
     const ts = MODE_TEAM_SIZE[gameMode];
-    const mine = draftMine.slice(0, ts).map(k => k ?? rnd());
-    const foe = draftFoe.slice(0, ts).map(k => k ?? rnd());
+    const { mine, foe } = randomByRole(draftMine.slice(0, ts), draftFoe.slice(0, ts));
     if (draftMine.slice(0, ts).some(k => !k) || draftFoe.slice(0, ts).some(k => !k)) {
       setDraftMine(mine); setDraftFoe(foe);
       setDraftMsg('มีช่องว่าง เติมฮีโร่สุ่มให้ครบก่อนเริ่มเกมแล้ว');
