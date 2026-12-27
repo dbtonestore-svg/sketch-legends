@@ -337,9 +337,13 @@ let TOWER_DEFS: Record<'blue' | 'red', [number, number][][]> = {
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 /* A) world bounds: every unit is clamped this far inside the map edges */
 const WORLD_MARGIN = 90;
+const FULL_BOUNDS = { x1: WORLD_MARGIN, y1: WORLD_MARGIN, x2: WORLD_W - WORLD_MARGIN, y2: WORLD_H - WORLD_MARGIN };
+/* แมพ 3v3/1v1 มีกำแพงขอบ: กันแดช/วาร์ปออกไปติดอยู่นอกกำแพง */
+let PLAY_BOUNDS = FULL_BOUNDS;
 const clampUnitToWorld = (u: { x: number; y: number }) => {
-  u.x = Math.max(WORLD_MARGIN, Math.min(WORLD_W - WORLD_MARGIN, u.x));
-  u.y = Math.max(WORLD_MARGIN, Math.min(WORLD_H - WORLD_MARGIN, u.y));
+  const b = wallsActive ? PLAY_BOUNDS : FULL_BOUNDS;
+  u.x = Math.max(b.x1, Math.min(b.x2, u.x));
+  u.y = Math.max(b.y1, Math.min(b.y2, u.y));
 };
 /* Camera: centred on the player over the sketch map picture, clamped so
    the view stays (mostly) inside the page; a small margin lets HP bars
@@ -535,9 +539,9 @@ const SMALL_MAPS: Record<'3v3' | '1v1', SmallMapCfg> = {
       red: [[[0.575, 0.203]], [[0.747, 0.738]]],
     },
     camps: [
-      { nx: 0.30, ny: 0.42, name: 'PAPERCLIP MAW PACK (ฝูงเขี้ยวคลิปหนีบ)', color: '#8d99ae', open: 0.22, side: 'blue' },
+      { nx: 0.32, ny: 0.42, name: 'PAPERCLIP MAW PACK (ฝูงเขี้ยวคลิปหนีบ)', color: '#8d99ae', open: 0.22, side: 'blue' },
       { nx: 0.50, ny: 0.50, name: 'INKWELL WARDEN (ผู้เฝ้าขวดหมึก)', color: '#38b6ff', open: 2.5, side: 'neutral' },
-      { nx: 0.70, ny: 0.58, name: 'PAPERCLIP MAW PACK (ฝูงเขี้ยวคลิปหนีบ)', color: '#8d99ae', open: 0.22 + Math.PI, side: 'red' },
+      { nx: 0.68, ny: 0.58, name: 'PAPERCLIP MAW PACK (ฝูงเขี้ยวคลิปหนีบ)', color: '#8d99ae', open: 0.22 + Math.PI, side: 'red' },
     ],
     bushes: [
       { nx: 0.38, ny: 0.55, angle: 0.3, name: 'พุ่มกลางข้างเลนกลาง', size: 'medium' },
@@ -549,7 +553,7 @@ const SMALL_MAPS: Record<'3v3' | '1v1', SmallMapCfg> = {
       { kind: 'inklord', nx: 0.40, ny: 0.60 },
       { kind: 'craylord', nx: 0.60, ny: 0.40 },
     ],
-    border: [0.10, 0.10, 0.90, 0.90],
+    border: [0.10, 0.08, 0.90, 0.94],
   },
   '1v1': {
     lanes: [
@@ -561,7 +565,7 @@ const SMALL_MAPS: Record<'3v3' | '1v1', SmallMapCfg> = {
       red: [[[0.566, 0.434]]],
     },
     camps: [
-      { nx: 0.62, ny: 0.62, name: 'PAPERCLIP MAW PACK (ฝูงเขี้ยวคลิปหนีบ)', color: '#8d99ae', open: -2.08, side: 'neutral' },
+      { nx: 0.569, ny: 0.718, name: 'PAPERCLIP MAW PACK (ฝูงเขี้ยวคลิปหนีบ)', color: '#8d99ae', open: -2.08, side: 'neutral' },
     ],
     bushes: [
       { nx: 0.48, ny: 0.62, angle: 0.6, name: 'พุ่มซ้ายกลางเลน', size: 'medium' },
@@ -629,6 +633,7 @@ function setActiveMap(mode: GameMode) {
     BOSS_PITS = s.bosses.map(b => ({ ...b }));
     TOWER_DEFS = { blue: s.towers.blue.map(l => l.map(p => [...p] as [number, number])), red: s.towers.red.map(l => l.map(p => [...p] as [number, number])) };
     WALLS = s.walls.map(w => ({ ...w }));
+    PLAY_BOUNDS = FULL_BOUNDS;
     LANE_NAMES = [...s.laneNames];
   } else {
     if (ACTIVE_MODE === '5v5' && !MAP_5V5_SNAPSHOT) {
@@ -666,15 +671,19 @@ function setActiveMap(mode: GameMode) {
       red: cfg.towers.red.map(l => l.map(([nx, ny]) => toWorld(nx, ny))),
     };
     WALLS = buildSmallWalls(cfg, CAMPS);
+    const [bx1, by1] = toWorld(cfg.border[0], cfg.border[1]);
+    const [bx2, by2] = toWorld(cfg.border[2], cfg.border[3]);
+    PLAY_BOUNDS = { x1: bx1 + 50, y1: by1 + 50, x2: bx2 - 50, y2: by2 - 50 };
     LANE_NAMES = mode === '3v3' ? ['เลนบน', 'เลนล่าง'] : ['เลนกลาง'];
   }
   TOWER_SPOTS = [...TOWER_DEFS.blue.flat(), ...TOWER_DEFS.red.flat()];
   BUSH_RUSTLE = BUSHES.map(() => 0);
   recomputeLaneDerived();
+  /* แมพเล็กต้องผ่านตัวตรวจพุ่มชุดเดียวกับ 5v5 (5v5 คืนค่าจาก snapshot ที่ตรวจแล้ว) */
+  if (mode !== '5v5') validateBushPlacement();
+  DECOR = buildDecor();
   wallGrid = null;
   groundCanvas = null;
-  /* เดิมเรียก buildDecor() ที่ไม่มีตัวตนในโค้ด (โค้ดตาย ไม่เคยถูกเรียกมาก่อน
-     เพราะไม่มีปุ่มเลือกโหมดในเมนู) — เก็บ DECOR ชุดเดิมไว้ ไม่สร้างใหม่ */
   ACTIVE_MODE = mode;
 }
 
@@ -849,7 +858,7 @@ function bushSpotClear(cx: number, cy: number, rx: number, ry: number, angle: nu
   return true;
 }
 function validateBushPlacement() {
-  const half = BLUE_BUSH_DEFS.length;
+  const half = BUSHES.length / 2;
   /* จุดเลื่อนสำรองเรียงจากใกล้สุด: ก้าวละ 16px ออกทุกทิศ */
   const offsets: [number, number][] = [];
   for (let dy = -1600; dy <= 1600; dy += 16) {
@@ -4735,7 +4744,7 @@ function updateHeroAI(g: G, u: Unit, dt: number) {
   }
 
   const grouping = g.time > (diff === 'easy' ? 720 : diff === 'hard' ? 470 : 580);
-  const lane = grouping ? 1 : u.lane;
+  const lane = grouping ? Math.min(1, LANES.length - 1) : u.lane;
 
   /* คุมมังกร/บารอน: ยากเดินไปช่วยตีบอสเมื่อเพื่อนเริ่มตีแล้วหรือตัวเอง
      เป็นป่า/ช่วงรวมทีม · ปานกลางช่วยเมื่อเพื่อนอยู่ใกล้บอส 2 คนขึ้นไป
@@ -6049,7 +6058,7 @@ function updateFx(g: G, dt: number) {
 
 /* ============================== scenery ============================== */
 interface Decor { x: number; y: number; s: number; kind: string; seed: number; }
-let DECOR: Decor[] = (() => {
+function buildDecor(): Decor[] {
   /* ~37% of the old 340 pieces, clustered only in jungle pockets + map corners.
      Hard clearance per piece: >=310px from any lane centreline (lane pavement
      half-width is ~140, so canopy stays 150px+ clear of the walkway edge),
@@ -6090,8 +6099,10 @@ let DECOR: Decor[] = (() => {
       out.push({ x, y, s: 0.8 + rng() * 0.85, seed: rng() * 10, kind });
     }
   }
-  return out.sort((a, b) => a.y - b.y);
-})();
+  /* ไม่ให้ของตกแต่งบังบ่อบอส */
+  return out.filter(d => BOSS_PITS.every(p => dist(d.x, d.y, p.x, p.y) >= 290)).sort((a, b) => a.y - b.y);
+}
+let DECOR: Decor[] = buildDecor();
 
 let groundCanvas: HTMLCanvasElement | null = null;
 function getGround(): HTMLCanvasElement {
