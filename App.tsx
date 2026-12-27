@@ -1506,6 +1506,8 @@ interface Unit {
   rootT: number; stunT: number; atkBuffT: number; evadeT: number; blindT: number; reflectT: number; rangeBuffT: number; baseRange: number; lifestealBuffT: number; stickyT: number;
   dead: boolean; respawn: number; retreating: boolean; specialT: number; lastHitByPlayer: number;
   lastHitById: number; lastHitT: number; /* assist tracking, same rule for player and bots */
+  /* ป้อม: ฮีโร่ที่ถูกล็อกเพราะตีฮีโร่ใต้ป้อม, ล็อกถึงเวลาไหน, เวลาที่ยิงสวนล่าสุด */
+  aggroId?: number; aggroT?: number; aggroSnapT?: number;
   hurtT: number; /* เวลาตั้งแต่โดนดาเมจครั้งล่าสุด — Nexus ฟื้นเลือดเมื่อครบ 10 วิ */
   gold: number; kills: number; deaths: number; assists: number;
   cds: number[]; items: number[]; dashT: number; dashVx: number; dashVy: number; dashDmg: boolean;
@@ -2228,13 +2230,14 @@ function healUnit(g: G, target: Unit, raw: number, src?: Unit) {
 
 /* ===== กติกาดาเมจใส่ป้อม (รอบแก้ Quick Buy + ป้อม) =====
    - สกิลฮีโร่ 11 ตัว (ยกเว้นจอมเวทตรายาง) ทำดาเมจใส่ป้อม = 0
-   - ตีธรรมดา (basic) ใส่ป้อมของผู้เล่น คิดจากไอเทมเท่านั้น ไม่คิด
-     พลังโจมตีพื้นฐาน: ไม่มีไอเทมโจมตี = เบามาก (6) มีไอเทมโจมตี/
-     เจาะเกราะ = แรงขึ้นตามไอเทม (เจาะเกราะทำงานผ่าน resist เดิม)
+   - ตีธรรมดา (basic) ของฮีโร่ใส่ป้อม คิดจากพลังโจมตีของฮีโร่
+     + AP จากไอเทม (เจาะเกราะทำงานผ่าน resist เดิม)
    - คริปปกติตีป้อมได้ตามปกติ / คริปที่จอมเวทตรายางสั่ง = แรงขึ้น 1.6 เท่า
    SKILL_CAST_ID ถูกเซ็ตเฉพาะตอน castSkill กำลังรัน (synchronous) เพื่อ
    แยกดาเมจสกิลออกจากตีธรรมดา ส่วนกระสุนสกิลติดธง pr.skill ไว้ */
 let SKILL_CAST_ID = -1;
+const TOWER_HERO_DMG_MUL = 1.6;  /* ดาเมจป้อมใส่ฮีโร่ */
+const TOWER_AGGRO_TIME = 3;      /* วินาทีที่ป้อมล็อกคนตี หลังฮิตล่าสุด */
 /* ตัวคูณดาเมจสกิลต่อฮีโร่ (1 = เท่าเดิม) ปรับบาลานซ์ที่ตารางนี้ที่เดียว ไม่กระทบตีธรรมดา/ฮีล/โล่ */
 const SKILL_BALANCE: Partial<Record<HeroKind, number>> = {
   shield: 0.83, hammer: 0.86, binder: 0.85, sharpener: 0.96, tape: 0.97, assassin: 0.92, scissor: 0.9, sling: 0.97, mage: 1.15, glue: 1.05, liquid: 1.05, pin: 1.08, archer: 0.92,
@@ -2257,6 +2260,18 @@ function orderCreepsToTower(g: G, p: Unit, aimX: number, aimY: number) {
     if (p.isPlayer) announce(g, `จอมเวทตรายางสั่งคริป ${n} ตัววิ่งไปตีป้อมแล้ว (คริปแรงขึ้น!)`);
   }
 }
+function towerAggro(g: G, attacker: Unit, victim: Unit) {
+  for (const t of g.units) {
+    if (t.kind !== 'tower' || t.dead || t.team !== victim.team) continue;
+    if (dist(t.x, t.y, victim.x, victim.y) >= t.range || dist(t.x, t.y, attacker.x, attacker.y) >= t.range) continue;
+    /* ล็อกคนแรกไว้ ถ้ายังอยู่ในระยะ ไม่สลับไปมาระหว่างหลายคน */
+    const cur = (t.aggroT ?? 0) > g.time ? g.units.find(u => u.id === t.aggroId) : undefined;
+    if (cur && cur.id !== attacker.id && !cur.dead && dist(t.x, t.y, cur.x, cur.y) < t.range) continue;
+    /* ล็อกเป้าใหม่: ยิงได้เลยไม่ต้องรอคูลดาวน์ (สูงสุดครั้งละ 2 วิ กันยิงรัว) */
+    if (!cur && g.time - (t.aggroSnapT ?? -99) > 2) { t.atkTimer = 0; t.aggroSnapT = g.time; }
+    t.aggroId = attacker.id; t.aggroT = g.time + TOWER_AGGRO_TIME;
+  }
+}
 function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys' | 'magic' = 'phys', canCrit = false, isReflect = false, isSkill = false) {
   if (target.dead || g.over) return;
   const skillDmg = isSkill || (src !== null && SKILL_CAST_ID === src.id);
@@ -2272,6 +2287,8 @@ function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys'
     target.recallT = 0;
     if (target.isPlayer) { floatText(g, target.x, target.y - 152, 'Recall ถูกขัด!', '#e0323f', 20); announce(g, 'Recall ถูกขัดจังหวะเพราะโดนดาเมจ!'); }
   }
+  /* ตีฮีโร่ที่อยู่ใต้ป้อมฝั่งเขา: ป้อมหันมายิงคนตีทันที */
+  if (src?.isHero && target.isHero && src.team !== target.team) towerAggro(g, src, target);
   /* training switches: player god-mode takes no damage at all */
   if (g.training && g.train?.god && target.isPlayer) return;
   if (src && src.team === target.team && src.team !== 'neutral') return;
@@ -2292,20 +2309,22 @@ function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys'
   let amt = raw, crit = false;
   /* Nexus: สกิลฮีโร่เข้าแค่ 50% (ยกเว้นตรายางคงเดิม) — ตีธรรมดา/สมุน/ครีปเข้าเต็ม */
   if (target.kind === 'base' && skillDmg && src?.isHero && src.kind !== 'stamp') amt *= 0.5;
-  /* ตีธรรมดาใส่ป้อม (ฮีโร่): คิดจากไอเทมเท่านั้น ไม่คิดพลังโจมตีพื้นฐาน
-     ไม่มีไอเทมโจมตี = 6 (เบามาก) · มี AD/AP จากไอเทม = แรงตามไอเทม
+  /* ตีธรรมดาใส่ป้อม (ฮีโร่): พลังโจมตีของฮีโร่ + AP จากไอเทม
      เจาะเกราะ/เจาะเวทของไอเทมทำงานต่อในสูตร resist ด้านล่างตามเดิม */
   if (target.kind === 'tower' && src?.isHero && !skillDmg && !isReflect) {
-    let itemAd = 0, itemAp = 0;
+    let itemAp = 0;
     for (const idx of src.items) {
       const s = ITEMS[idx]?.stats;
-      if (s) { itemAd += s.ad ?? 0; itemAp += s.ap ?? 0; }
+      if (s) itemAp += s.ap ?? 0;
     }
-    amt = 6 + (dtype === 'magic' ? itemAp * 0.7 + itemAd * 0.3 : itemAd + itemAp * 0.3);
+    /* src.dmg = พลังโจมตีพื้นฐาน + เลเวล + AD จากไอเทม, AP ของไอเทมบวกเพิ่ม */
+    amt = src.dmg + itemAp * (dtype === 'magic' ? 0.7 : 0.3);
     if (src.pctHp > 0) amt += target.hp * src.pctHp * 0.5;
   }
   /* คริปที่จอมเวทตรายางสั่งตีป้อม: แรงขึ้น 1.6 เท่า (คริปปกติเท่าเดิม) */
   if (target.kind === 'tower' && src?.kind === 'creep' && (src.towerBuffT ?? 0) > 0) amt *= 1.6;
+  /* ป้อมยิงฮีโร่แรงขึ้น (ใส่ครีปเท่าเดิม) */
+  if (src?.kind === 'tower' && target.isHero) amt *= TOWER_HERO_DMG_MUL;
   if (src && dtype === 'phys' && src.pctHp > 0 && !isStructure(target)) amt += target.hp * src.pctHp;
   /* บัฟแดง: +15% ดาเมจทุกแหล่ง (ยกเว้นดาเมจสะท้อน) */
   if (src?.isHero && (src.redBuffT || 0) > 0 && !isReflect) amt *= RED_BUFF_DMG_MUL;
@@ -2602,7 +2621,7 @@ function basicAttack(g: G, u: Unit, target: Unit) {
     burst(g, target.x, target.y - 10, '#d7d7d2', 22, 280, 5);
     burst(g, target.x, target.y - 10, '#9aa0a6', 14, 220, 4);
     for (const e of [...g.units]) {
-      if (e.team !== u.team && !e.dead && dist(e.x, e.y, target.x, target.y) < 96) damage(g, u, e, u.dmg, 'phys', true);
+      if (e.team !== u.team && !e.dead && !isStructure(e) && dist(e.x, e.y, target.x, target.y) < 96) damage(g, u, e, u.dmg, 'phys', true);
     }
     if (isStructure(target) && dist(u.x, u.y, target.x, target.y) < 96 + target.radius) damage(g, u, target, u.dmg, 'phys', true);
   } else if (u.isHero && u.kind === 'sword') {
@@ -5603,7 +5622,8 @@ function updateGame(g: G, dt: number, input: Input) {
         if (g.train?.towerFire) {
           const foes = enemiesOf(g, u).filter(e => (e.isHero || e.kind === 'creep') && e.team !== 'neutral' && dist(e.x, e.y, u.x, u.y) < u.range);
           foes.sort((a, b) => dist(a.x, a.y, u.x, u.y) - dist(b.x, b.y, u.x, u.y));
-          if (foes[0] && u.atkTimer <= 0) basicAttack(g, u, foes[0]);
+          const tgt = ((u.aggroT ?? 0) > g.time ? foes.find(e => e.id === u.aggroId) : undefined) ?? foes[0];
+          if (tgt && u.atkTimer <= 0) basicAttack(g, u, tgt);
         }
       }
       else if (u.isHero) updateHeroAI(g, u, dt);
@@ -5620,8 +5640,10 @@ function updateGame(g: G, dt: number, input: Input) {
         /* ป้อมเปิดเผยเฉพาะพุ่มในระยะยิงของตัวเอง: ฮีโร่ซ่อนในพุ่มนอกระยะ
            ป้อมเล็งไม่ได้ แต่เข้าพุ่มในระยะยิงเมื่อไหร่ hiddenFromViewer=false */
         const foes = enemiesOf(g, u).filter(e => (e.isHero || e.kind === 'creep') && e.team !== 'neutral' && !hiddenFromViewer(g, e, u.team) && dist(e.x, e.y, u.x, u.y) < u.range);
-        foes.sort((a, b) => (a.isHero ? 1 : 0) - (b.isHero ? 1 : 0) || dist(a.x, a.y, u.x, u.y) - dist(b.x, b.y, u.x, b.y));
-        if (foes[0] && u.atkTimer <= 0) basicAttack(g, u, foes[0]);
+        foes.sort((a, b) => (a.isHero ? 1 : 0) - (b.isHero ? 1 : 0) || dist(a.x, a.y, u.x, u.y) - dist(b.x, b.y, u.x, u.y));
+        const aggro = (u.aggroT ?? 0) > g.time ? foes.find(e => e.id === u.aggroId) : undefined;
+        const tgt = aggro ?? foes[0];
+        if (tgt && u.atkTimer <= 0) basicAttack(g, u, tgt);
       }
     }
   }
