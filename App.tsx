@@ -1043,7 +1043,7 @@ const HERO_INFO: Record<HeroKind, HeroInfo> = {
   sword: { name: 'ซามูไรพู่กันหมึก', en: 'Ink Samurai', role: 'ไฟต์เตอร์', lane: 'ป่า / เลนบน', desc: 'ถือพู่กันยักษ์ดำ-ฟ้าคราม ฟันคลื่นหมึกทะลุแนวหน้า', hp: 950, dmg: 68, range: 105, speed: 298, atkSpeed: 1.08, dtype: 'phys', skills: ['Q คลื่นหมึกโค้ง (กดทีเดียว)', 'W พุ่งทิ้งรอยหมึกสโลว์', 'E ตีเร็ว+ดูดเลือด (กดทีเดียว)', 'R ฟันรัววงหมึกระเบิด'], accent: '#14639f' },
   assassin: { name: 'นินจาดาวกระจายโอริงามิ', en: 'Origami Ninja', role: 'แอสซาซิน', lane: 'ป่า', desc: 'ตัวพับกระดาษแดงเลือดหมู เร็วสุด พุ่งเก็บตัวบาง', hp: 660, dmg: 74, range: 140, speed: 335, atkSpeed: 1.22, dtype: 'phys', skills: ['Q ดาวกระจายชิ่ง 3 เป้า', 'W ทิ้งร่างพับกระดาษ+พุ่ง', 'E สปีด+หลบโจมตี', 'R พายุดาวปิดตัวเลือดน้อย'], accent: '#9d2235' },
   bluemage: { name: 'นักเวทวงเวียน', en: 'Compass Mage', role: 'เมจ', lane: 'เลนกลาง', desc: 'ตัววงเวียนสองขาม่วง-ฟ้า วาดวงเวทระเบิดเป็นวง', hp: 645, dmg: 54, range: 300, speed: 290, atkSpeed: 0.92, dtype: 'magic', skills: ['Q เส้นรัศมีเรขาคณิต', 'W วาดวงเวียนขัง+สโลว์', 'E วาร์ป+โล่วงเวท', 'R วงเวทใหญ่ระเบิดกลางวง'], accent: '#7b2cbf' },
-  mage: { name: 'จอมเวทปากกาไฮไลท์', en: 'Highlighter Mage', role: 'เมจ', lane: 'เลนกลาง', desc: 'ตัวปากกาหัวตัดส้ม-เหลืองนีออน ขีดเน้นตัวให้ทีมรุมตี พุ่งทิ้งแถบไฮไลท์นีออนชะลอศัตรู', hp: 655, dmg: 58, range: 310, speed: 288, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ขีดเน้นตัว: ขีดแถบไฮไลท์สีนีออนใส่ศัตรูตัวแรกที่โดน ติดเครื่องหมายเรืองแสง 3 วิ ทีมเราตีตัวที่ติดเครื่องหมายแรงขึ้น 20%', 'W แถบไฮไลท์พุ่ง: พุ่งตัวไปข้างหน้าสั้นๆ ทิ้งแถบไฮไลท์นีออนตามทาง 3.5 วิ ศัตรูเหยียบแถบเดินช้าลง 30%', 'E สปีด+โล่นีออน', 'R ลำแสงนีออนยักษ์แนวตรง'], accent: '#ff8c00' },
+  mage: { name: 'จอมเวทปากกาไฮไลท์', en: 'Highlighter Mage', role: 'เมจ', lane: 'เลนกลาง', desc: 'ตัวปากกาหัวตัดส้ม-เหลืองนีออน ขีดเน้นตัวให้ทีมรุมตี พุ่งทิ้งแถบไฮไลท์นีออนชะลอศัตรู', hp: 635, dmg: 56, range: 310, speed: 288, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ขีดเน้นตัว: ขีดแถบไฮไลท์สีนีออนใส่ศัตรูตัวแรกที่โดน ติดเครื่องหมายเรืองแสง 3 วิ ทีมเราตีตัวที่ติดเครื่องหมายแรงขึ้น 20%', 'W แถบไฮไลท์พุ่ง: พุ่งตัวไปข้างหน้าสั้นๆ ทิ้งแถบไฮไลท์นีออนตามทาง 3.5 วิ ศัตรูเหยียบแถบเดินช้าลง 30%', 'E สปีด+โล่นีออน', 'R ลำแสงนีออนยักษ์แนวตรง'], accent: '#ff8c00' },
   archer: { name: 'มือปืนดินสอกด', en: 'Pencil Sniper', role: 'แครี่', lane: 'เลนล่าง', desc: 'ตัวดินสอกดเหลืองทอง-ดำ ยิงไกลที่สุด เลทเกมโหด', hp: 590, dmg: 63, range: 335, speed: 306, atkSpeed: 1.22, dtype: 'phys', skills: ['Q ไส้ดินสอเจาะทะลุ (กดทีเดียว)', 'W พุ่งถอยหลัง', 'E ตีเร็ว+ระยะเพิ่ม', 'R ชาร์จยิงไส้ยักษ์ทะลุแนว'], accent: '#e8a100' },
   healer: { name: 'นักวาดไม้บรรทัด', en: 'Ruler Tactician', role: 'ซัพพอร์ต', lane: 'เลนล่าง', desc: 'ตัวไม้บรรทัดเขียวมรกตมีขีดเซนติเมตร วัดระยะฮีลเพื่อน', hp: 800, dmg: 46, range: 285, speed: 288, atkSpeed: 0.98, dtype: 'magic', skills: ['Q ฟาดไม้บรรทัด+ฮีลเพื่อน (กดทีเดียว)', 'W วางไม้บรรทัดหมุน: วางไม้บรรทัดลงบนพื้นจุดที่เล็ง ไม้บรรทัดหมุนกวาด 360° รอบจุดศูนย์กลางของตัวเอง ตัวฮีโร่แยกจากไม้บรรทัด ศัตรูโดนกวาดโดนดาเมจ+กระเด็นเล็กน้อย', 'E ฟาดวงกว้างล้างสถานะ+โล่ (กดทีเดียว)', 'R อาณาเขตเขียวฮีล+เกราะทีม'], accent: '#0a9367' },
   sling: { name: 'นักยิงหนังสติ๊กหนังยาง', en: 'Rubber Band Marksman', role: 'แครี่', lane: 'เลนล่าง', desc: 'ผ้าคาดหัวและแว่นกันลมสีส้มสด ถือหนังสติ๊กไม้ทรงตัว Y ดีดก้อนกระดาษเร็วต่อเนื่อง', hp: 600, dmg: 60, range: 310, speed: 310, atkSpeed: 1.32, dtype: 'phys', skills: ['Q ดีดสามเส้น พัดหนังยาง 3 เส้น', 'W หนังยางมัดรวม ดึง+สโลว์ศัตรูใกล้กัน', 'E ง้างตึงสุดแรง ตีเร็ว+วิ่งเร็ว', 'R ดีดยักษ์สะท้อน เด้งศัตรู 4 ครั้ง'], accent: '#e8641c' },
@@ -1506,8 +1506,6 @@ interface Unit {
   rootT: number; stunT: number; atkBuffT: number; evadeT: number; blindT: number; reflectT: number; rangeBuffT: number; baseRange: number; lifestealBuffT: number; stickyT: number;
   dead: boolean; respawn: number; retreating: boolean; specialT: number; lastHitByPlayer: number;
   lastHitById: number; lastHitT: number; /* assist tracking, same rule for player and bots */
-  /* ป้อม: ฮีโร่ที่ถูกล็อกเพราะตีฮีโร่ใต้ป้อม, ล็อกถึงเวลาไหน, เวลาที่ยิงสวนล่าสุด */
-  aggroId?: number; aggroT?: number; aggroSnapT?: number;
   hurtT: number; /* เวลาตั้งแต่โดนดาเมจครั้งล่าสุด — Nexus ฟื้นเลือดเมื่อครบ 10 วิ */
   gold: number; kills: number; deaths: number; assists: number;
   cds: number[]; items: number[]; dashT: number; dashVx: number; dashVy: number; dashDmg: boolean;
@@ -2230,17 +2228,16 @@ function healUnit(g: G, target: Unit, raw: number, src?: Unit) {
 
 /* ===== กติกาดาเมจใส่ป้อม (รอบแก้ Quick Buy + ป้อม) =====
    - สกิลฮีโร่ 11 ตัว (ยกเว้นจอมเวทตรายาง) ทำดาเมจใส่ป้อม = 0
-   - ตีธรรมดา (basic) ของฮีโร่ใส่ป้อม คิดจากพลังโจมตีของฮีโร่
-     + AP จากไอเทม (เจาะเกราะทำงานผ่าน resist เดิม)
+   - ตีธรรมดา (basic) ใส่ป้อมของผู้เล่น คิดจากไอเทมเท่านั้น ไม่คิด
+     พลังโจมตีพื้นฐาน: ไม่มีไอเทมโจมตี = เบามาก (6) มีไอเทมโจมตี/
+     เจาะเกราะ = แรงขึ้นตามไอเทม (เจาะเกราะทำงานผ่าน resist เดิม)
    - คริปปกติตีป้อมได้ตามปกติ / คริปที่จอมเวทตรายางสั่ง = แรงขึ้น 1.6 เท่า
    SKILL_CAST_ID ถูกเซ็ตเฉพาะตอน castSkill กำลังรัน (synchronous) เพื่อ
    แยกดาเมจสกิลออกจากตีธรรมดา ส่วนกระสุนสกิลติดธง pr.skill ไว้ */
 let SKILL_CAST_ID = -1;
-const TOWER_HERO_DMG_MUL = 1.6;  /* ดาเมจป้อมใส่ฮีโร่ */
-const TOWER_AGGRO_TIME = 3;      /* วินาทีที่ป้อมล็อกคนตี หลังฮิตล่าสุด */
 /* ตัวคูณดาเมจสกิลต่อฮีโร่ (1 = เท่าเดิม) ปรับบาลานซ์ที่ตารางนี้ที่เดียว ไม่กระทบตีธรรมดา/ฮีล/โล่ */
 const SKILL_BALANCE: Partial<Record<HeroKind, number>> = {
-  shield: 0.83, hammer: 0.86, binder: 0.85, sharpener: 0.96, tape: 0.97, assassin: 0.92, scissor: 0.9, sling: 0.97, mage: 1.15, glue: 1.05, liquid: 1.05, pin: 1.08, archer: 0.92,
+  shield: 0.95, hammer: 0.99, binder: 0.98, sharpener: 1.1, tape: 1.12, sword: 1.15, clay: 1.22, assassin: 1.06, scissor: 1.03, bluemage: 1.15, mage: 1.2, glue: 1.31, stamp: 1.15, healer: 1.15, liquid: 1.21, archer: 1.06, sling: 1.12, pin: 1.24,
 };
 function orderCreepsToTower(g: G, p: Unit, aimX: number, aimY: number) {
   const tower = g.units
@@ -2260,40 +2257,6 @@ function orderCreepsToTower(g: G, p: Unit, aimX: number, aimY: number) {
     if (p.isPlayer) announce(g, `จอมเวทตรายางสั่งคริป ${n} ตัววิ่งไปตีป้อมแล้ว (คริปแรงขึ้น!)`);
   }
 }
-function towerAggro(g: G, attacker: Unit, victim: Unit) {
-  for (const t of g.units) {
-    if (t.kind !== 'tower' || t.dead || t.team !== victim.team) continue;
-    if (dist(t.x, t.y, victim.x, victim.y) >= t.range || dist(t.x, t.y, attacker.x, attacker.y) >= t.range) continue;
-    /* ล็อกคนแรกไว้ ถ้ายังอยู่ในระยะ ไม่สลับไปมาระหว่างหลายคน */
-    const cur = (t.aggroT ?? 0) > g.time ? g.units.find(u => u.id === t.aggroId) : undefined;
-    if (cur && cur.id !== attacker.id && !cur.dead && dist(t.x, t.y, cur.x, cur.y) < t.range) continue;
-    /* ล็อกเป้าใหม่: ยิงได้เลยไม่ต้องรอคูลดาวน์ (สูงสุดครั้งละ 2 วิ กันยิงรัว) */
-    if (!cur && g.time - (t.aggroSnapT ?? -99) > 2) { t.atkTimer = 0; t.aggroSnapT = g.time; }
-    t.aggroId = attacker.id; t.aggroT = g.time + TOWER_AGGRO_TIME;
-  }
-}
-/* บาลานซ์ดวลฮีโร่ต่อฮีโร่ (ไม่กระทบครีป/ป้อม/บอส)
-   out = ตัวคูณดาเมจที่ทำใส่ฮีโร่ · tough = ความอึดเมื่อโดนฮีโร่ตี */
-const DUEL_BALANCE: Record<HeroKind, { out: number; tough: number }> = {
-  shield: { out: 1.14, tough: 1.14 },
-  sharpener: { out: 0.69, tough: 0.69 },
-  binder: { out: 0.95, tough: 0.95 },
-  hammer: { out: 0.84, tough: 0.84 },
-  tape: { out: 1.02, tough: 1.02 },
-  clay: { out: 0.96, tough: 0.96 },
-  sword: { out: 0.99, tough: 0.99 },
-  healer: { out: 1.22, tough: 1.22 },
-  liquid: { out: 1.54, tough: 1.54 },
-  stamp: { out: 0.78, tough: 0.78 },
-  bluemage: { out: 0.88, tough: 0.88 },
-  glue: { out: 1.09, tough: 1.09 },
-  mage: { out: 0.96, tough: 0.96 },
-  assassin: { out: 0.96, tough: 0.96 },
-  scissor: { out: 1.09, tough: 1.09 },
-  archer: { out: 1.13, tough: 1.13 },
-  sling: { out: 1.01, tough: 1.01 },
-  pin: { out: 1.04, tough: 1.04 },
-};
 function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys' | 'magic' = 'phys', canCrit = false, isReflect = false, isSkill = false) {
   if (target.dead || g.over) return;
   const skillDmg = isSkill || (src !== null && SKILL_CAST_ID === src.id);
@@ -2309,8 +2272,6 @@ function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys'
     target.recallT = 0;
     if (target.isPlayer) { floatText(g, target.x, target.y - 152, 'Recall ถูกขัด!', '#e0323f', 20); announce(g, 'Recall ถูกขัดจังหวะเพราะโดนดาเมจ!'); }
   }
-  /* ตีฮีโร่ที่อยู่ใต้ป้อมฝั่งเขา: ป้อมหันมายิงคนตีทันที */
-  if (src?.isHero && target.isHero && src.team !== target.team) towerAggro(g, src, target);
   /* training switches: player god-mode takes no damage at all */
   if (g.training && g.train?.god && target.isPlayer) return;
   if (src && src.team === target.team && src.team !== 'neutral') return;
@@ -2331,27 +2292,20 @@ function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys'
   let amt = raw, crit = false;
   /* Nexus: สกิลฮีโร่เข้าแค่ 50% (ยกเว้นตรายางคงเดิม) — ตีธรรมดา/สมุน/ครีปเข้าเต็ม */
   if (target.kind === 'base' && skillDmg && src?.isHero && src.kind !== 'stamp') amt *= 0.5;
-  /* ตีธรรมดาใส่ป้อม (ฮีโร่): พลังโจมตีของฮีโร่ + AP จากไอเทม
+  /* ตีธรรมดาใส่ป้อม (ฮีโร่): คิดจากไอเทมเท่านั้น ไม่คิดพลังโจมตีพื้นฐาน
+     ไม่มีไอเทมโจมตี = 6 (เบามาก) · มี AD/AP จากไอเทม = แรงตามไอเทม
      เจาะเกราะ/เจาะเวทของไอเทมทำงานต่อในสูตร resist ด้านล่างตามเดิม */
   if (target.kind === 'tower' && src?.isHero && !skillDmg && !isReflect) {
-    let itemAp = 0;
+    let itemAd = 0, itemAp = 0;
     for (const idx of src.items) {
       const s = ITEMS[idx]?.stats;
-      if (s) itemAp += s.ap ?? 0;
+      if (s) { itemAd += s.ad ?? 0; itemAp += s.ap ?? 0; }
     }
-    /* src.dmg = พลังโจมตีพื้นฐาน + เลเวล + AD จากไอเทม, AP ของไอเทมบวกเพิ่ม */
-    amt = src.dmg + itemAp * (dtype === 'magic' ? 0.7 : 0.3);
+    amt = 6 + (dtype === 'magic' ? itemAp * 0.7 + itemAd * 0.3 : itemAd + itemAp * 0.3);
     if (src.pctHp > 0) amt += target.hp * src.pctHp * 0.5;
   }
   /* คริปที่จอมเวทตรายางสั่งตีป้อม: แรงขึ้น 1.6 เท่า (คริปปกติเท่าเดิม) */
   if (target.kind === 'tower' && src?.kind === 'creep' && (src.towerBuffT ?? 0) > 0) amt *= 1.6;
-  /* บาลานซ์ดวล: ซัมมอนนับเป็นดาเมจของเจ้าของ */
-  if (src && target.isHero) {
-    const atk = src.kind === 'summon' ? byId(g, src.ownerId) : src;
-    if (atk?.isHero) amt *= DUEL_BALANCE[atk.kind as HeroKind].out / DUEL_BALANCE[target.kind as HeroKind].tough;
-  }
-  /* ป้อมยิงฮีโร่แรงขึ้น (ใส่ครีปเท่าเดิม) */
-  if (src?.kind === 'tower' && target.isHero) amt *= TOWER_HERO_DMG_MUL;
   if (src && dtype === 'phys' && src.pctHp > 0 && !isStructure(target)) amt += target.hp * src.pctHp;
   /* บัฟแดง: +15% ดาเมจทุกแหล่ง (ยกเว้นดาเมจสะท้อน) */
   if (src?.isHero && (src.redBuffT || 0) > 0 && !isReflect) amt *= RED_BUFF_DMG_MUL;
@@ -2648,7 +2602,7 @@ function basicAttack(g: G, u: Unit, target: Unit) {
     burst(g, target.x, target.y - 10, '#d7d7d2', 22, 280, 5);
     burst(g, target.x, target.y - 10, '#9aa0a6', 14, 220, 4);
     for (const e of [...g.units]) {
-      if (e.team !== u.team && !e.dead && !isStructure(e) && dist(e.x, e.y, target.x, target.y) < 96) damage(g, u, e, u.dmg, 'phys', true);
+      if (e.team !== u.team && !e.dead && dist(e.x, e.y, target.x, target.y) < 96) damage(g, u, e, u.dmg, 'phys', true);
     }
     if (isStructure(target) && dist(u.x, u.y, target.x, target.y) < 96 + target.radius) damage(g, u, target, u.dmg, 'phys', true);
   } else if (u.isHero && u.kind === 'sword') {
@@ -5649,8 +5603,7 @@ function updateGame(g: G, dt: number, input: Input) {
         if (g.train?.towerFire) {
           const foes = enemiesOf(g, u).filter(e => (e.isHero || e.kind === 'creep') && e.team !== 'neutral' && dist(e.x, e.y, u.x, u.y) < u.range);
           foes.sort((a, b) => dist(a.x, a.y, u.x, u.y) - dist(b.x, b.y, u.x, u.y));
-          const tgt = ((u.aggroT ?? 0) > g.time ? foes.find(e => e.id === u.aggroId) : undefined) ?? foes[0];
-          if (tgt && u.atkTimer <= 0) basicAttack(g, u, tgt);
+          if (foes[0] && u.atkTimer <= 0) basicAttack(g, u, foes[0]);
         }
       }
       else if (u.isHero) updateHeroAI(g, u, dt);
@@ -5667,10 +5620,8 @@ function updateGame(g: G, dt: number, input: Input) {
         /* ป้อมเปิดเผยเฉพาะพุ่มในระยะยิงของตัวเอง: ฮีโร่ซ่อนในพุ่มนอกระยะ
            ป้อมเล็งไม่ได้ แต่เข้าพุ่มในระยะยิงเมื่อไหร่ hiddenFromViewer=false */
         const foes = enemiesOf(g, u).filter(e => (e.isHero || e.kind === 'creep') && e.team !== 'neutral' && !hiddenFromViewer(g, e, u.team) && dist(e.x, e.y, u.x, u.y) < u.range);
-        foes.sort((a, b) => (a.isHero ? 1 : 0) - (b.isHero ? 1 : 0) || dist(a.x, a.y, u.x, u.y) - dist(b.x, b.y, u.x, u.y));
-        const aggro = (u.aggroT ?? 0) > g.time ? foes.find(e => e.id === u.aggroId) : undefined;
-        const tgt = aggro ?? foes[0];
-        if (tgt && u.atkTimer <= 0) basicAttack(g, u, tgt);
+        foes.sort((a, b) => (a.isHero ? 1 : 0) - (b.isHero ? 1 : 0) || dist(a.x, a.y, u.x, u.y) - dist(b.x, b.y, u.x, b.y));
+        if (foes[0] && u.atkTimer <= 0) basicAttack(g, u, foes[0]);
       }
     }
   }
@@ -11869,7 +11820,7 @@ function drawGameSketch(ctx: CanvasRenderingContext2D, g: G, w: number, h: numbe
           e.prevX = e.x; e.prevY = e.y;
           clampUnitToWorld(e);
           burst(g, e.x, e.y - 52, '#0a9367', 16, 240, 4);
-          damage(g, spinSrc, e, (72 + spinSrc.level * 11 + skillScale(spinSrc)) * skillDmgMul(spinSrc, 1), 'magic');
+          damage(g, spinSrc, e, (72 + spinSrc.level * 11 + skillScale(spinSrc)) * skillDmgMul(spinSrc, 1), 'magic', false, false, true);
           g.events.push('slash');
         }
       }
