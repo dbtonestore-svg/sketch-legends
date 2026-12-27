@@ -2272,6 +2272,28 @@ function towerAggro(g: G, attacker: Unit, victim: Unit) {
     t.aggroId = attacker.id; t.aggroT = g.time + TOWER_AGGRO_TIME;
   }
 }
+/* บาลานซ์ดวลฮีโร่ต่อฮีโร่ (ไม่กระทบครีป/ป้อม/บอส)
+   out = ตัวคูณดาเมจที่ทำใส่ฮีโร่ · tough = ความอึดเมื่อโดนฮีโร่ตี */
+const DUEL_BALANCE: Record<HeroKind, { out: number; tough: number }> = {
+  shield: { out: 1.14, tough: 1.14 },
+  sharpener: { out: 0.69, tough: 0.69 },
+  binder: { out: 0.95, tough: 0.95 },
+  hammer: { out: 0.84, tough: 0.84 },
+  tape: { out: 1.02, tough: 1.02 },
+  clay: { out: 0.96, tough: 0.96 },
+  sword: { out: 0.99, tough: 0.99 },
+  healer: { out: 1.22, tough: 1.22 },
+  liquid: { out: 1.54, tough: 1.54 },
+  stamp: { out: 0.78, tough: 0.78 },
+  bluemage: { out: 0.88, tough: 0.88 },
+  glue: { out: 1.09, tough: 1.09 },
+  mage: { out: 0.96, tough: 0.96 },
+  assassin: { out: 0.96, tough: 0.96 },
+  scissor: { out: 1.09, tough: 1.09 },
+  archer: { out: 1.13, tough: 1.13 },
+  sling: { out: 1.01, tough: 1.01 },
+  pin: { out: 1.04, tough: 1.04 },
+};
 function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys' | 'magic' = 'phys', canCrit = false, isReflect = false, isSkill = false) {
   if (target.dead || g.over) return;
   const skillDmg = isSkill || (src !== null && SKILL_CAST_ID === src.id);
@@ -2323,6 +2345,11 @@ function damage(g: G, src: Unit | null, target: Unit, raw: number, dtype: 'phys'
   }
   /* คริปที่จอมเวทตรายางสั่งตีป้อม: แรงขึ้น 1.6 เท่า (คริปปกติเท่าเดิม) */
   if (target.kind === 'tower' && src?.kind === 'creep' && (src.towerBuffT ?? 0) > 0) amt *= 1.6;
+  /* บาลานซ์ดวล: ซัมมอนนับเป็นดาเมจของเจ้าของ */
+  if (src && target.isHero) {
+    const atk = src.kind === 'summon' ? byId(g, src.ownerId) : src;
+    if (atk?.isHero) amt *= DUEL_BALANCE[atk.kind as HeroKind].out / DUEL_BALANCE[target.kind as HeroKind].tough;
+  }
   /* ป้อมยิงฮีโร่แรงขึ้น (ใส่ครีปเท่าเดิม) */
   if (src?.kind === 'tower' && target.isHero) amt *= TOWER_HERO_DMG_MUL;
   if (src && dtype === 'phys' && src.pctHp > 0 && !isStructure(target)) amt += target.hp * src.pctHp;
