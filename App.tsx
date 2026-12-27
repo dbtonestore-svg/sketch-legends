@@ -1038,37 +1038,37 @@ interface HeroInfo {
 const HERO_INFO: Record<HeroKind, HeroInfo> = {
   /* stationery heroes (round 1) — stats exactly as specified.
      Internal keys keep the old skill mechanics mapping for now. */
-  shield: { name: 'โกเลมยางลบยักษ์', en: 'Eraser Tank', role: 'แทงค์', lane: 'เลนบน', desc: 'ก้อนยางลบเหลี่ยมเทา-ขาว เลือดหนาที่สุด ชนแนวหน้า', hp: 1512, dmg: 58, range: 90, speed: 267, atkSpeed: 0.85, dtype: 'phys', skills: ['Q ทุบฝุ่นยางลบวงกว้าง+สโลว์ (กดทีเดียว)', 'W สนามลบกระสุน+เกราะ (กดทีเดียว)', 'E พุ่งกระแทกเหลี่ยมผลัก (กดทีเดียว)', 'R กระโดดทุบสตั๊นหมู่'], accent: '#8d99ae' },
+  shield: { name: 'โกเลมยางลบยักษ์', en: 'Eraser Tank', role: 'แทงค์', lane: 'เลนบน', desc: 'ก้อนยางลบเหลี่ยมเทา-ขาว เลือดหนาที่สุด ชนแนวหน้า', hp: 1460, dmg: 61, range: 90, speed: 267, atkSpeed: 0.85, dtype: 'phys', skills: ['Q ทุบฝุ่นยางลบวงกว้าง+สโลว์ (กดทีเดียว)', 'W สนามลบกระสุน+เกราะ (กดทีเดียว)', 'E พุ่งกระแทกเหลี่ยมผลัก (กดทีเดียว)', 'R กระโดดทุบสตั๊นหมู่'], accent: '#8d99ae' },
   hammer: { name: 'อัศวินคลิปหนีบกระดาษ', en: 'Clip Knight', role: 'แทงค์ / ไฟต์เตอร์', lane: 'เลนบน', desc: 'ลวดคลิปน้ำเงินเข้มเป็นเกราะและดาบ ยืนชนได้นาน', hp: 1220, dmg: 62, range: 95, speed: 280, atkSpeed: 0.88, dtype: 'phys', skills: ['Q ฟันลวดคลิปหน้า', 'W พุ่งหนีบ Root ขา', 'E โล่ลวดสะท้อนดาเมจ', 'R คุกคลิปยักษ์ล็อกวงกว้าง'], accent: '#1d3557' },
   sword: { name: 'ซามูไรพู่กันหมึก', en: 'Ink Samurai', role: 'ไฟต์เตอร์', lane: 'ป่า / เลนบน', desc: 'ถือพู่กันยักษ์ดำ-ฟ้าคราม ฟันคลื่นหมึกทะลุแนวหน้า', hp: 950, dmg: 68, range: 105, speed: 298, atkSpeed: 1.08, dtype: 'phys', skills: ['Q คลื่นหมึกโค้ง (กดทีเดียว)', 'W พุ่งทิ้งรอยหมึกสโลว์', 'E ตีเร็ว+ดูดเลือด (กดทีเดียว)', 'R ฟันรัววงหมึกระเบิด'], accent: '#14639f' },
-  assassin: { name: 'นินจาดาวกระจายโอริงามิ', en: 'Origami Ninja', role: 'แอสซาซิน', lane: 'ป่า', desc: 'ตัวพับกระดาษแดงเลือดหมู เร็วสุด พุ่งเก็บตัวบาง', hp: 660, dmg: 78, range: 140, speed: 335, atkSpeed: 1.3, dtype: 'phys', skills: ['Q ดาวกระจายชิ่ง 3 เป้า', 'W ทิ้งร่างพับกระดาษ+พุ่ง', 'E สปีด+หลบโจมตี', 'R พายุดาวปิดตัวเลือดน้อย'], accent: '#9d2235' },
-  bluemage: { name: 'นักเวทวงเวียน', en: 'Compass Mage', role: 'เมจ', lane: 'เลนกลาง', desc: 'ตัววงเวียนสองขาม่วง-ฟ้า วาดวงเวทระเบิดเป็นวง', hp: 620, dmg: 54, range: 300, speed: 290, atkSpeed: 0.92, dtype: 'magic', skills: ['Q เส้นรัศมีเรขาคณิต', 'W วาดวงเวียนขัง+สโลว์', 'E วาร์ป+โล่วงเวท', 'R วงเวทใหญ่ระเบิดกลางวง'], accent: '#7b2cbf' },
-  mage: { name: 'จอมเวทปากกาไฮไลท์', en: 'Highlighter Mage', role: 'เมจ', lane: 'เลนกลาง', desc: 'ตัวปากกาหัวตัดส้ม-เหลืองนีออน ขีดเน้นตัวให้ทีมรุมตี พุ่งทิ้งแถบไฮไลท์นีออนชะลอศัตรู', hp: 605, dmg: 56, range: 310, speed: 288, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ขีดเน้นตัว: ขีดแถบไฮไลท์สีนีออนใส่ศัตรูตัวแรกที่โดน ติดเครื่องหมายเรืองแสง 3 วิ ทีมเราตีตัวที่ติดเครื่องหมายแรงขึ้น 20%', 'W แถบไฮไลท์พุ่ง: พุ่งตัวไปข้างหน้าสั้นๆ ทิ้งแถบไฮไลท์นีออนตามทาง 3.5 วิ ศัตรูเหยียบแถบเดินช้าลง 30%', 'E สปีด+โล่นีออน', 'R ลำแสงนีออนยักษ์แนวตรง'], accent: '#ff8c00' },
-  archer: { name: 'มือปืนดินสอกด', en: 'Pencil Sniper', role: 'แครี่', lane: 'เลนล่าง', desc: 'ตัวดินสอกดเหลืองทอง-ดำ ยิงไกลที่สุด เลทเกมโหด', hp: 640, dmg: 68, range: 350, speed: 306, atkSpeed: 1.22, dtype: 'phys', skills: ['Q ไส้ดินสอเจาะทะลุ (กดทีเดียว)', 'W พุ่งถอยหลัง', 'E ตีเร็ว+ระยะเพิ่ม', 'R ชาร์จยิงไส้ยักษ์ทะลุแนว'], accent: '#e8a100' },
+  assassin: { name: 'นินจาดาวกระจายโอริงามิ', en: 'Origami Ninja', role: 'แอสซาซิน', lane: 'ป่า', desc: 'ตัวพับกระดาษแดงเลือดหมู เร็วสุด พุ่งเก็บตัวบาง', hp: 660, dmg: 74, range: 140, speed: 335, atkSpeed: 1.22, dtype: 'phys', skills: ['Q ดาวกระจายชิ่ง 3 เป้า', 'W ทิ้งร่างพับกระดาษ+พุ่ง', 'E สปีด+หลบโจมตี', 'R พายุดาวปิดตัวเลือดน้อย'], accent: '#9d2235' },
+  bluemage: { name: 'นักเวทวงเวียน', en: 'Compass Mage', role: 'เมจ', lane: 'เลนกลาง', desc: 'ตัววงเวียนสองขาม่วง-ฟ้า วาดวงเวทระเบิดเป็นวง', hp: 645, dmg: 54, range: 300, speed: 290, atkSpeed: 0.92, dtype: 'magic', skills: ['Q เส้นรัศมีเรขาคณิต', 'W วาดวงเวียนขัง+สโลว์', 'E วาร์ป+โล่วงเวท', 'R วงเวทใหญ่ระเบิดกลางวง'], accent: '#7b2cbf' },
+  mage: { name: 'จอมเวทปากกาไฮไลท์', en: 'Highlighter Mage', role: 'เมจ', lane: 'เลนกลาง', desc: 'ตัวปากกาหัวตัดส้ม-เหลืองนีออน ขีดเน้นตัวให้ทีมรุมตี พุ่งทิ้งแถบไฮไลท์นีออนชะลอศัตรู', hp: 635, dmg: 56, range: 310, speed: 288, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ขีดเน้นตัว: ขีดแถบไฮไลท์สีนีออนใส่ศัตรูตัวแรกที่โดน ติดเครื่องหมายเรืองแสง 3 วิ ทีมเราตีตัวที่ติดเครื่องหมายแรงขึ้น 20%', 'W แถบไฮไลท์พุ่ง: พุ่งตัวไปข้างหน้าสั้นๆ ทิ้งแถบไฮไลท์นีออนตามทาง 3.5 วิ ศัตรูเหยียบแถบเดินช้าลง 30%', 'E สปีด+โล่นีออน', 'R ลำแสงนีออนยักษ์แนวตรง'], accent: '#ff8c00' },
+  archer: { name: 'มือปืนดินสอกด', en: 'Pencil Sniper', role: 'แครี่', lane: 'เลนล่าง', desc: 'ตัวดินสอกดเหลืองทอง-ดำ ยิงไกลที่สุด เลทเกมโหด', hp: 640, dmg: 68, range: 335, speed: 306, atkSpeed: 1.22, dtype: 'phys', skills: ['Q ไส้ดินสอเจาะทะลุ (กดทีเดียว)', 'W พุ่งถอยหลัง', 'E ตีเร็ว+ระยะเพิ่ม', 'R ชาร์จยิงไส้ยักษ์ทะลุแนว'], accent: '#e8a100' },
   healer: { name: 'นักวาดไม้บรรทัด', en: 'Ruler Tactician', role: 'ซัพพอร์ต', lane: 'เลนล่าง', desc: 'ตัวไม้บรรทัดเขียวมรกตมีขีดเซนติเมตร วัดระยะฮีลเพื่อน', hp: 800, dmg: 46, range: 285, speed: 288, atkSpeed: 0.98, dtype: 'magic', skills: ['Q ฟาดไม้บรรทัด+ฮีลเพื่อน (กดทีเดียว)', 'W วางไม้บรรทัดหมุน: วางไม้บรรทัดลงบนพื้นจุดที่เล็ง ไม้บรรทัดหมุนกวาด 360° รอบจุดศูนย์กลางของตัวเอง ตัวฮีโร่แยกจากไม้บรรทัด ศัตรูโดนกวาดโดนดาเมจ+กระเด็นเล็กน้อย', 'E ฟาดวงกว้างล้างสถานะ+โล่ (กดทีเดียว)', 'R อาณาเขตเขียวฮีล+เกราะทีม'], accent: '#0a9367' },
-  sling: { name: 'นักยิงหนังสติ๊กหนังยาง', en: 'Rubber Band Marksman', role: 'แครี่', lane: 'เลนล่าง', desc: 'ผ้าคาดหัวและแว่นกันลมสีส้มสด ถือหนังสติ๊กไม้ทรงตัว Y ดีดก้อนกระดาษเร็วต่อเนื่อง', hp: 600, dmg: 62, range: 310, speed: 310, atkSpeed: 1.32, dtype: 'phys', skills: ['Q ดีดสามเส้น พัดหนังยาง 3 เส้น', 'W หนังยางมัดรวม ดึง+สโลว์ศัตรูใกล้กัน', 'E ง้างตึงสุดแรง ตีเร็ว+วิ่งเร็ว', 'R ดีดยักษ์สะท้อน เด้งศัตรู 4 ครั้ง'], accent: '#e8641c' },
+  sling: { name: 'นักยิงหนังสติ๊กหนังยาง', en: 'Rubber Band Marksman', role: 'แครี่', lane: 'เลนล่าง', desc: 'ผ้าคาดหัวและแว่นกันลมสีส้มสด ถือหนังสติ๊กไม้ทรงตัว Y ดีดก้อนกระดาษเร็วต่อเนื่อง', hp: 600, dmg: 60, range: 310, speed: 310, atkSpeed: 1.32, dtype: 'phys', skills: ['Q ดีดสามเส้น พัดหนังยาง 3 เส้น', 'W หนังยางมัดรวม ดึง+สโลว์ศัตรูใกล้กัน', 'E ง้างตึงสุดแรง ตีเร็ว+วิ่งเร็ว', 'R ดีดยักษ์สะท้อน เด้งศัตรู 4 ครั้ง'], accent: '#e8641c' },
   tape: { name: 'ผู้พิทักษ์สก๊อตเทป', en: 'Scotch Tape Warden', role: 'ซัพพอร์ต / แทงค์', lane: 'เลนล่าง', desc: 'ตัวกลมป้อมผ้าคลุมฟ้าใส-เงิน ม้วนเทปใสลอยข้างตัว แปะดึงและผนึกศัตรู', hp: 950, dmg: 48, range: 180, speed: 276, atkSpeed: 0.92, dtype: 'phys', skills: ['Q แปะดึงตัว ดึงศัตรูเข้าหา+สโลว์', 'W พื้นเทปเหนียว ช้ามาก+ดาเมจต่อเนื่อง', 'E ทุบกาวระยะใกล้+พันเทปเสริมเกราะ (กดทีเดียว)', 'R ม้วนเทปยักษ์ผนึก สตั๊น 1.5 วิ'], accent: '#0e9db5' },
-  scissor: { name: 'นักฆ่าคัตเตอร์/กรรไกร', en: 'Scissor Assassin', role: 'แอสซาซิน', lane: 'ป่า', desc: 'คลุมสั้นเทาเมทัลลิกสลับแดงเข้ม ผ้าพันคอคาดคม ถือกรรไกรยักษ์อ้าหนีบฉับ', hp: 670, dmg: 80, range: 115, speed: 336, atkSpeed: 1.3, dtype: 'phys', skills: ['Q ฟันกรรไกรกากบาท X คริใส่เลือดต่ำ 40% (กดทีเดียว)', 'W พุ่งฟันกรีดกระดาษ (กดทีเดียว)', 'E หมุนฟันรอบตัว+ลับคม (กดทีเดียว)', 'R ผ่าครึ่งหน้ากระดาษ ล็อกเป้าฟันรัวระเบิด'], accent: '#9d2c3f' },
+  scissor: { name: 'นักฆ่าคัตเตอร์/กรรไกร', en: 'Scissor Assassin', role: 'แอสซาซิน', lane: 'ป่า', desc: 'คลุมสั้นเทาเมทัลลิกสลับแดงเข้ม ผ้าพันคอคาดคม ถือกรรไกรยักษ์อ้าหนีบฉับ', hp: 670, dmg: 76, range: 115, speed: 336, atkSpeed: 1.2, dtype: 'phys', skills: ['Q ฟันกรรไกรกากบาท X คริใส่เลือดต่ำ 40% (กดทีเดียว)', 'W พุ่งฟันกรีดกระดาษ (กดทีเดียว)', 'E หมุนฟันรอบตัว+ลับคม (กดทีเดียว)', 'R ผ่าครึ่งหน้ากระดาษ ล็อกเป้าฟันรัวระเบิด'], accent: '#9d2c3f' },
   stamp: { name: 'จอมเวทตรายาง', en: 'Stamp Summoner', role: 'เมจ / ซัมมอนเนอร์', lane: 'เลนกลาง', desc: 'หมวกทรงกระบอกด้ามตรายาง คลุมยาวม่วงเข้ม-ทอง ปั๊มเรียกสมุนหมึกช่วยสู้', hp: 640, dmg: 50, range: 290, speed: 290, atkSpeed: 0.92, dtype: 'magic', skills: ['Q ประทับตรา วงกว้างติดรอยตราลดเกราะ', 'W เสกสมุนหมึก 2 ตัวไล่ตีรับดาเมจ', 'E แท่นหมึกหนืด สโลว์+สมุนตีเร็ว', 'R ตรายางอนุมัติยักษ์ สตั๊น+โกเลมหมึก 12 วิ'], accent: '#7b1fa2' },
-  sharpener: { name: 'เพชฌฆาตกบเหลา', en: 'Sharpener Executioner', role: 'แทงค์ / เปิดไฟต์', lane: 'เลนบน', desc: 'กบเหลาดินสอโลหะปากใบมีดอ้า เลือดเยอะ ตีประชิดช้าแต่หนัก ลากศัตรูเข้าปาก', hp: 1450, dmg: 60, range: 95, speed: 266, atkSpeed: 0.72, dtype: 'phys', skills: ['Q สายสลิงดึงไกล ยิงเส้นตรงตามทิศเล็ง ดึงตัวแรกที่โดน (ฮีโร่ศัตรู/คริปเลน/คริปป่า) มาหน้าตัวทันที+ดาเมจ ไม่โดนป้อม ไม่โดน=สลิงหดกลับ', 'W ผงขี้ดินสอ เปิด-ปิด วงละออง DoT+สโลว์ กินมานาต่อเนื่อง', 'E ใบมีดคลั่ง (กดใช้) ความเร็ว +30% และเกราะ +25 นาน 4 วิ', 'R งับล็อกตัว อ้าปากงับฮีโร่ศัตรูระยะประชิดตัวเดียว ล็อกขยับไม่ได้ 2 วิเต็ม กัดดาเมจต่อเนื่องตลอด 2 วิ +ฮีลตัวเอง 50% ของดาเมจที่กัด (เอฟเฟกต์ดำ)'], accent: '#6a8f5f' },
+  sharpener: { name: 'เพชฌฆาตกบเหลา', en: 'Sharpener Executioner', role: 'แทงค์ / เปิดไฟต์', lane: 'เลนบน', desc: 'กบเหลาดินสอโลหะปากใบมีดอ้า เลือดเยอะ ตีประชิดช้าแต่หนัก ลากศัตรูเข้าปาก', hp: 1450, dmg: 66, range: 95, speed: 266, atkSpeed: 0.72, dtype: 'phys', skills: ['Q สายสลิงดึงไกล ยิงเส้นตรงตามทิศเล็ง ดึงตัวแรกที่โดน (ฮีโร่ศัตรู/คริปเลน/คริปป่า) มาหน้าตัวทันที+ดาเมจ ไม่โดนป้อม ไม่โดน=สลิงหดกลับ', 'W ผงขี้ดินสอ เปิด-ปิด วงละออง DoT+สโลว์ กินมานาต่อเนื่อง', 'E ใบมีดคลั่ง (กดใช้) ความเร็ว +30% และเกราะ +25 นาน 4 วิ', 'R งับล็อกตัว อ้าปากงับฮีโร่ศัตรูระยะประชิดตัวเดียว ล็อกขยับไม่ได้ 2 วิเต็ม กัดดาเมจต่อเนื่องตลอด 2 วิ +ฮีลตัวเอง 50% ของดาเมจที่กัด (เอฟเฟกต์ดำ)'], accent: '#6a8f5f' },
   /* ฮีโร่ที่ 14: นักบุญลิควิด — ขวดลิควิดขาวฝาแดงถือแปรงป้าย ซัพพอร์ต
      เลือดปานกลาง ตีระยะกลาง Q = ป้ายลบคำผิด Blind 2.5 วิ (กลไกของตัวเอง)
      W/E/R ยังใช้โครงซัพพอร์ตเดิม (ไม้บรรทัด) */
   liquid: { name: 'นักบุญลิควิด', en: 'Correction Saint', role: 'ซัพพอร์ต', lane: 'เลนล่าง', desc: 'ขวดลิควิดขาวฝาแดงถือแปรงป้าย เลือดปานกลาง ตีระยะกลาง ป้ายลบคำผิดใส่ศัตรูให้ตีพลาด W สาดบ่อลิควิดขาวลดพลังโจมตีศัตรู', hp: 830, dmg: 46, range: 240, speed: 288, atkSpeed: 0.98, dtype: 'magic', skills: ['Q ป้ายลบคำผิด: ป้ายลิควิดขาวใส่ฮีโร่ศัตรูในระยะ ติด Blind โจมตีปกติพลาด (miss) 2.5 วิ + ดาเมจเล็กน้อย (กดทีเดียว)', 'W บ่อลิควิดขาว: สาดลิควิดขาวเป็นวงบนพื้นชั่วคราว 4 วิ ศัตรูยืนในวงพลังโจมตี -30% + สโลว์ 30% ตลอดที่ยืนในวง ออกวงผลหาย (กดทีเดียว)', 'E ป้ายลบความเสียหาย: เลือกเพื่อนในระยะที่ติดสถานะผิดปกติ/เลือดน้อยสุดอัตโนมัติ (ไม่มีเพื่อนในระยะ=ใช้ตัวเอง) ล้าง slow/stun/root/blind/DoT ทั้งหมด + ฮีลคืนเท่าดาเมจล่าสุดที่เป้าหมายโดน (ไม่มีข้อมูลดาเมจล่าสุด=ฮีลคงที่สเกลเลเวล) (กดทีเดียว)', 'R หน้ากระดาษเปล่า: ระเบิดวงลิควิดขาวกว้างรอบตัว ลบโปรเจกไทล์+เอฟเฟกต์สกิลศัตรูในวงทันที + มอบโล่เกราะชั่วคราวให้เพื่อนร่วมทีมทุกคนในวง (รวมตัวเอง) · บอทใช้ตอนทีมปะทะ/มีโปรเจกไทล์ศัตรูเยอะ'], accent: '#e0323f' },
   /* ฮีโร่ที่ 15: นักเล่นแร่กาวแท่ง — แท่งกาวฝาส้มตัวขาวคราบกาวใส เมจ
      เลือดน้อย-ปานกลาง ตีไกล สกิลใช้โครงเมจ (ไฮไลท์) เดิมชั่วคราว */
-  glue: { name: 'นักเล่นแร่กาวแท่ง', en: 'Glue Alchemist', role: 'เมจ / คุมพื้นที่', lane: 'เลนกลาง', desc: 'แท่งกาวฝาส้มตัวขาว คราบกาวใสไหลเยิ้มตามตัว เลือดน้อย-ปานกลาง ตีไกล คุมพื้นที่ด้วยกาวเหนียว', hp: 620, dmg: 54, range: 305, speed: 289, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ก้อนกาวเหนียว: ปาก้อนกาวใส่ศัตรู ดาเมจ + สโลว์หนักมาก', 'W ทางกาว: ทากาวแถวยาว ศัตรูเหยียบติด Grounded ห้ามใช้สกิลพุ่ง/วาร์ป + เดินช้า', 'E เกราะกาว: เคลือบตัวเอง ใครตีประชิดใส่โดนลดความเร็วโจมตี + วิ่งช้า', 'R บ่อกาวดูด: ปาถังกาวระเบิดหลุมกว้าง ดูดศัตรูในวงมากองรวมกันตรงกลาง'], accent: '#f97316' },
+  glue: { name: 'นักเล่นแร่กาวแท่ง', en: 'Glue Alchemist', role: 'เมจ / คุมพื้นที่', lane: 'เลนกลาง', desc: 'แท่งกาวฝาส้มตัวขาว คราบกาวใสไหลเยิ้มตามตัว เลือดน้อย-ปานกลาง ตีไกล คุมพื้นที่ด้วยกาวเหนียว', hp: 645, dmg: 54, range: 305, speed: 289, atkSpeed: 0.9, dtype: 'magic', skills: ['Q ก้อนกาวเหนียว: ปาก้อนกาวใส่ศัตรู ดาเมจ + สโลว์หนักมาก', 'W ทางกาว: ทากาวแถวยาว ศัตรูเหยียบติด Grounded ห้ามใช้สกิลพุ่ง/วาร์ป + เดินช้า', 'E เกราะกาว: เคลือบตัวเอง ใครตีประชิดใส่โดนลดความเร็วโจมตี + วิ่งช้า', 'R บ่อกาวดูด: ปาถังกาวระเบิดหลุมกว้าง ดูดศัตรูในวงมากองรวมกันตรงกลาง'], accent: '#f97316' },
   /* ฮีโร่ที่ 16: นักมวยดินน้ำมัน — ตัวดินน้ำมันสีสดปั้นมือเห็นรอยนิ้ว
      นวมดินน้ำมันก้อนใหญ่ ไฟต์เตอร์/บู๊คลุกวงใน เลือดหนา ตีประชิดหนัก */
-  clay: { name: 'นักมวยดินน้ำมัน', en: 'Clay Brawler', role: 'ไฟต์เตอร์ / บู๊คลุกวงใน', lane: 'เลนบน', desc: 'ตัวดินน้ำมันสีสดปั้นมือเห็นรอยนิ้ว นวมดินน้ำมันก้อนใหญ่สองข้าง เลือดหนา ชอบพุ่งเข้าคลุกวงในแลกหมัด', hp: 1050, dmg: 66, range: 100, speed: 288, atkSpeed: 0.98, dtype: 'phys', skills: ['Q หมัดยืดหนึบ: แขนดินน้ำมันยืดออกจากตัวต่อยศัตรูตัวแรกบนเส้นเล็ง หนึบติดตัว+ดึงเข้าหาตัวเล็กน้อย', 'W ปั้นตัวแข็ง: ปั้นตัวเป็นก้อนกลมแข็ง ลดดาเมจที่ได้รับ 45% + กันสตั๊นชั่วคราว', 'E กลิ้งบด: ม้วนตัวกลิ้งพุ่งชนศัตรูขวางทาง กระเด็นแยกออกข้างวง', 'R ทุบดินแยก: ขยายร่างยักษ์กระโดดทุบพื้น ดาเมจวงกว้าง + Knock-up งัดลอย'], accent: '#12b5a5' },
+  clay: { name: 'นักมวยดินน้ำมัน', en: 'Clay Brawler', role: 'ไฟต์เตอร์ / บู๊คลุกวงใน', lane: 'เลนบน', desc: 'ตัวดินน้ำมันสีสดปั้นมือเห็นรอยนิ้ว นวมดินน้ำมันก้อนใหญ่สองข้าง เลือดหนา ชอบพุ่งเข้าคลุกวงในแลกหมัด', hp: 1080, dmg: 66, range: 100, speed: 288, atkSpeed: 0.98, dtype: 'phys', skills: ['Q หมัดยืดหนึบ: แขนดินน้ำมันยืดออกจากตัวต่อยศัตรูตัวแรกบนเส้นเล็ง หนึบติดตัว+ดึงเข้าหาตัวเล็กน้อย', 'W ปั้นตัวแข็ง: ปั้นตัวเป็นก้อนกลมแข็ง ลดดาเมจที่ได้รับ 45% + กันสตั๊นชั่วคราว', 'E กลิ้งบด: ม้วนตัวกลิ้งพุ่งชนศัตรูขวางทาง กระเด็นแยกออกข้างวง', 'R ทุบดินแยก: ขยายร่างยักษ์กระโดดทุบพื้น ดาเมจวงกว้าง + Knock-up งัดลอย'], accent: '#12b5a5' },
   /* ฮีโร่ที่ 17: นายพรานหมุดปัก — ตัวเป็นหมุดปักหัวกลมแดงเงา ปลายเข็มโลหะ
      แหลมชี้ลงแทนขา ผ้าคลุมกระดาษโน้ตเล็กๆ ถือหน้าไม้ยิงหมุด แขนเรียวยาว
      แครี่ตีไกล สกิลพื้นฐานชั่วคราว (รอรีเวิร์ก) */
-  pin: { name: 'นายพรานหมุดปัก', en: 'Pin Ranger', role: 'แครี่', lane: 'เลนล่าง', desc: 'ตัวเป็นหมุดปักหัวกลมแดงเงา ปลายเข็มโลหะแหลมชี้ลงแทนขา ผ้าคลุมกระดาษโน้ตเล็กๆ ถือหน้าไม้ยิงหมุด แขนเรียวยาว ตีไกลยิงหมุดเล็กต่อเนื่อง', hp: 625, dmg: 64, range: 320, speed: 308, atkSpeed: 1.2, dtype: 'phys', skills: ['Q หมุดปักพัด: ยิงหมุดเล็ก 3 ดอกเป็นพัดทะลุ (พื้นฐานชั่วคราว)', 'W หน้าไม้รัว: ยิงหมุด 5 ดอกพัดแคบ (พื้นฐานชั่วคราว)', 'E หมุดเร่ง: ตีเร็ว + โล่หมุด 4 วิ (พื้นฐานชั่วคราว)', 'R หมุดยักษ์ปัก: ปักหมุดยักษ์ที่จุดเล็ง ดาเมจวงกว้าง + สโลว์ (พื้นฐานชั่วคราว)'], accent: '#e0323f' },
+  pin: { name: 'นายพรานหมุดปัก', en: 'Pin Ranger', role: 'แครี่', lane: 'เลนล่าง', desc: 'ตัวเป็นหมุดปักหัวกลมแดงเงา ปลายเข็มโลหะแหลมชี้ลงแทนขา ผ้าคลุมกระดาษโน้ตเล็กๆ ถือหน้าไม้ยิงหมุด แขนเรียวยาว ตีไกลยิงหมุดเล็กต่อเนื่อง', hp: 625, dmg: 64, range: 310, speed: 308, atkSpeed: 1.2, dtype: 'phys', skills: ['Q หมุดปักพัด: ยิงหมุดเล็ก 3 ดอกเป็นพัดทะลุ (พื้นฐานชั่วคราว)', 'W หน้าไม้รัว: ยิงหมุด 5 ดอกพัดแคบ (พื้นฐานชั่วคราว)', 'E หมุดเร่ง: ตีเร็ว + โล่หมุด 4 วิ (พื้นฐานชั่วคราว)', 'R หมุดยักษ์ปัก: ปักหมุดยักษ์ที่จุดเล็ง ดาเมจวงกว้าง + สโลว์ (พื้นฐานชั่วคราว)'], accent: '#e0323f' },
   /* ฮีโร่ที่ 18: ขุนพลแฟ้มสันห่วง — ตัวใหญ่หนักแน่น ถือแฟ้มสันห่วงเหล็กหนา
      ปกแข็งเป็นทั้งโล่และค้อน ห่วงเหล็กวงใหญ่ 3 วงบนสันแฟ้ม แทงค์ประชิด
      สกิลพื้นฐานชั่วคราว (รอรีเวิร์ก) */
-  binder: { name: 'ขุนพลแฟ้มสันห่วง', en: 'Ring Binder Warlord', role: 'แทงค์ / ไฟต์เตอร์', lane: 'เลนบน', desc: 'ตัวใหญ่หนักแน่นไหล่กว้าง ถือแฟ้มสันห่วงเหล็กหนาปกแข็งเป็นทั้งโล่และค้อน ห่วงเหล็กวงใหญ่ 3 วงบนสันแฟ้ม ฟาดแฟ้มประชิดหนักช้า', hp: 1360, dmg: 60, range: 95, speed: 270, atkSpeed: 0.78, dtype: 'phys', skills: ['Q ฟาดแฟ้มสันห่วง: ฟาดแฟ้มวงกว้างด้านหน้า ดาเมจ + สโลว์ (พื้นฐานชั่วคราว)', 'W ปกแฟ้มกำบัง: ยกปกแฟ้มแข็งรับดาเมจ โล่ + สะท้อนดาเมจ (พื้นฐานชั่วคราว)', 'E พุ่งชนสันแฟ้ม: พุ่งไปข้างหน้าชนศัตรู ผลักกระเด็น (พื้นฐานชั่วคราว)', 'R ทุบแฟ้มถล่ม: กระโดดทุบแฟ้มที่จุดเล็ง ดาเมจวงกว้าง + สตั๊น (พื้นฐานชั่วคราว)'], accent: '#92400e' },
+  binder: { name: 'ขุนพลแฟ้มสันห่วง', en: 'Ring Binder Warlord', role: 'แทงค์ / ไฟต์เตอร์', lane: 'เลนบน', desc: 'ตัวใหญ่หนักแน่นไหล่กว้าง ถือแฟ้มสันห่วงเหล็กหนาปกแข็งเป็นทั้งโล่และค้อน ห่วงเหล็กวงใหญ่ 3 วงบนสันแฟ้ม ฟาดแฟ้มประชิดหนักช้า', hp: 1360, dmg: 63, range: 95, speed: 270, atkSpeed: 0.78, dtype: 'phys', skills: ['Q ฟาดแฟ้มสันห่วง: ฟาดแฟ้มวงกว้างด้านหน้า ดาเมจ + สโลว์ (พื้นฐานชั่วคราว)', 'W ปกแฟ้มกำบัง: ยกปกแฟ้มแข็งรับดาเมจ โล่ + สะท้อนดาเมจ (พื้นฐานชั่วคราว)', 'E พุ่งชนสันแฟ้ม: พุ่งไปข้างหน้าชนศัตรู ผลักกระเด็น (พื้นฐานชั่วคราว)', 'R ทุบแฟ้มถล่ม: กระโดดทุบแฟ้มที่จุดเล็ง ดาเมจวงกว้าง + สตั๊น (พื้นฐานชั่วคราว)'], accent: '#92400e' },
 };
 /* ===== mana & cooldown balance (level 1) =====
    manaRegen is units/second and is ALWAYS applied as mana += manaRegen * dt.
@@ -1759,7 +1759,7 @@ interface G {
   guestMx: number; guestMy: number; guestAim: number; guestOffline: boolean;
   /* room play: one input stream per human guest, keyed by unit id;
      offline/left guests are handed to the bot AI (game never stalls) */
-  guestInputs?: Record<number, { mx: number; my: number; aim: number; offline: boolean; atkSeq?: number; tgt?: number }>;
+  guestInputs?: Record<number, { mx: number; my: number; aim: number; offline: boolean; atkSeq?: number; tgt?: number; lock?: number }>;
   guestTapFired?: Record<number, number>;
   localGuestKey?: string;
   /* netcode (guest only): sent inputs awaiting host ack, host ack per guest
@@ -2820,11 +2820,29 @@ function nearestAttackable(g: G, p: Unit, maxD: number): Unit | null {
   let best: Unit | null = null, bestScore = 1e18;
   for (const e of g.units) {
     if (e.dead || e.team === p.team) continue;
-    if (e.isHero && hiddenFromBlue(g, e)) continue;
+    if (e.isHero && hiddenFromViewer(g, e, p.team)) continue;
+    if (e.kind === 'base' && baseShielded(g, e.team)) continue;
     const d = dist(p.x, p.y, e.x, e.y);
     if (d > maxD) continue;
     const score = d - (e.isHero ? 60 : 0) - (e.hp / e.maxHp < 0.3 ? 80 : 0)
       + (isStructure(e) ? 140 : 0);
+    if (score < bestScore) { bestScore = score; best = e; }
+  }
+  return best;
+}
+type AttackMode = 'auto' | 'hero' | 'creep' | 'turret';
+function pickTarget(g: G, p: Unit, mode: AttackMode): Unit | null {
+  if (mode === 'auto') return nearestAttackable(g, p, 640);
+  let best: Unit | null = null, bestScore = 1e18;
+  for (const e of g.units) {
+    if (e.dead || e.team === p.team) continue;
+    if (mode === 'turret' ? !isStructure(e) : mode === 'hero' ? !e.isHero : (e.isHero || isStructure(e))) continue;
+    if (e.isHero && hiddenFromViewer(g, e, p.team)) continue;
+    if (e.kind === 'base' && baseShielded(g, e.team)) continue;
+    const d = dist(p.x, p.y, e.x, e.y);
+    if (d > (mode === 'turret' ? 900 : 640)) continue;
+    /* ในระยะตี: เลือกตัวเลือดน้อยสุดก่อน, นอกระยะ: ใกล้สุด */
+    const score = mode !== 'turret' && d <= p.range + e.radius * 0.7 + 8 ? e.hp : 1e6 + d;
     if (score < bestScore) { bestScore = score; best = e; }
   }
   return best;
@@ -2834,26 +2852,25 @@ function updatePlayerAttack(g: G, p: Unit, dt: number, canChase: boolean) {
   let target: Unit | null = g.attackTarget >= 0 ? byId(g, g.attackTarget) ?? null : null;
   if (target && (target.dead || target.team === p.team
     || (target.isHero && hiddenFromBlue(g, target)))) {
-    g.attackTarget = -1;
+    g.attackTarget = -1; g.attackRight = false;
     target = null;
   }
-  /* ปุ่มดาบ/Space = กดย้ำ 1 ครั้ง = ตี 1 ครั้งเท่านั้น ห้ามกดค้างตีรัว
-     ไม่มี tap ค้าง = ไม่ตีเองเด็ดขาด แม้ศัตรูอยู่ในระยะ
-     ยกเว้นปุ่มโจมตีป้อม (turretHold + เป้าล็อกเป็นป้อม/คริสตัล) =
-     กดค้างแล้วเดินไปตีต่อเนื่อง ไม่ผ่านประตู tap */
-  const tapSeq = g.attackTapSeq ?? 0, firedSeq = g.attackTapFiredSeq ?? 0;
-  const turretHold = !!g.turretHold && !!target && isStructure(target);
-  if (!turretHold) {
-    if (tapSeq <= firedSeq) return;
-    if (!canChase) { g.attackTapFiredSeq = tapSeq; return; }
-  } else if (!canChase) return; /* ถือปุ่มป้อม + ขยับจอยอยู่ = รอปล่อยจอยก่อน แล้วค่อยไล่ตี (ไม่กิน tap, ไม่ล้างเป้า) */
+  /* attackRight = ล็อกตีต่อเนื่อง (คลิก/แตะศัตรู, ปุ่มป้อม); ไม่งั้น 1 tap = 1 ครั้ง */
+  const tapSeq = g.attackTapSeq ?? 0;
+  const continuous = !!target && g.attackRight;
+  if (!continuous && tapSeq <= (g.attackTapFiredSeq ?? 0)) return;
+  const done = () => { g.attackTapFiredSeq = tapSeq; if (!g.attackRight) g.attackTarget = -1; };
   if (!target) target = nearestAttackable(g, p, 640);
-  if (!target || target.dead || target.team === p.team) { g.attackTapFiredSeq = tapSeq; return; }
+  if (!target) { done(); return; }
   if (dist(p.x, p.y, target.x, target.y) <= p.range + target.radius * 0.7 + 8) {
     p.facing = Math.atan2(target.y - p.y, target.x - p.x);
     faceDirFromDx(p, target.x - p.x);
-    if (p.atkTimer <= 0) { basicAttack(g, p, target); if (!turretHold) g.attackTapFiredSeq = tapSeq; }
-  } else { const cd = dist(p.x, p.y, target.x, target.y) || 1, stop = Math.max(36, p.range * 0.8); moveToward(p, target.x + (p.x - target.x) / cd * stop, target.y + (p.y - target.y) / cd * stop, dt); }
+    if (p.atkTimer <= 0) { basicAttack(g, p, target); done(); }
+  } else if (canChase) {
+    g.attackTarget = target.id;
+    const cd = dist(p.x, p.y, target.x, target.y) || 1, stop = Math.max(36, p.range * 0.8);
+    moveToward(p, target.x + (p.x - target.x) / cd * stop, target.y + (p.y - target.y) / cd * stop, dt);
+  } else done();
 }
 function enemiesOf(g: G, u: Unit): Unit[] {
   return g.units.filter(e => !e.dead && e.team !== u.team && (u.team === 'neutral' ? e.team !== 'neutral' : true));
@@ -5413,7 +5430,7 @@ function updateGame(g: G, dt: number, input: Input) {
     if (p.recallT > 0 && mag > 0.12) cancelRecall(g, p, 'Recall ถูกยกเลิก (ขยับ)');
     if (p.recallT > 0) mag = 0;
     if (mag > 0.12) {
-      g.hasMove = false; if (!g.turretHold) g.attackTarget = -1; /* ขยับจอย = ยกเลิกเป้า ยกเว้นกำลังกดปุ่มโจมตีป้อมค้าง */
+      g.hasMove = false; if (g.attackRight) { g.attackTarget = -1; g.attackRight = false; } /* ขยับจอย = ยกเลิกเป้า ยกเว้นกำลังกดปุ่มโจมตีป้อมค้าง */
       const [nx, ny] = screenDirToWorld(mx, my);
       const spd = p.speed * (p.stickyT > 0 ? 0.32 : p.slowT > 0 ? 0.55 : p.inkSlowT > 0 ? 0.7 : 1) * (p.atkBuffT > 0 ? 1.18 : 1) * ((p as any).sharpE_T > 0 ? 1.3 : 1) * ((p.hlHasteT ?? 0) > 0 ? 1.25 : 1) * Math.min(1, mag);
       p.x = Math.max(WORLD_MARGIN, Math.min(WORLD_W - WORLD_MARGIN, p.x + nx * spd * dt));
@@ -5430,7 +5447,7 @@ function updateGame(g: G, dt: number, input: Input) {
     updatePlayerAttack(g, p, dt, mag <= 0.12);
   }
   /* ตายแล้วเป้าที่ล็อกไว้ต้องหาย ไม่ไปไล่ตีเองหลังเกิดใหม่ */
-  if (p.dead) g.attackTarget = -1;
+  if (p.dead) { g.attackTarget = -1; g.attackRight = false; }
 
   /* guest (friend) units on the host: each driven by its OWN synced
      input vector; a guest with no live input is bot-controlled below */
@@ -5454,7 +5471,7 @@ function updateGame(g: G, dt: number, input: Input) {
        (ไม่ผ่านประตู tap ดาบ และไม่ใช้ nearestAttackable ที่หักคะแนนป้อม) */
     const gTgtId = inp.tgt ?? -1;
     const gTgtUnit = gTgtId >= 0 ? byId(g, gTgtId) ?? null : null;
-    const turretTgt = gTgtUnit && !gTgtUnit.dead && gTgtUnit.team !== guest.team && isStructure(gTgtUnit) ? gTgtUnit : null;
+    const turretTgt = gTgtUnit && !gTgtUnit.dead && gTgtUnit.team !== guest.team && (inp as { lock?: number }).lock ? gTgtUnit : null;
     if (turretTgt) {
       if (dist(guest.x, guest.y, turretTgt.x, turretTgt.y) <= guest.range + turretTgt.radius * 0.7 + 8 && guest.atkTimer <= 0 && guest.dashT <= 0 && guest.recallT <= 0) {
         guest.facing = Math.atan2(turretTgt.y - guest.y, turretTgt.x - guest.x); faceDirFromDx(guest, turretTgt.x - guest.x);
@@ -5465,7 +5482,7 @@ function updateGame(g: G, dt: number, input: Input) {
     }
     /* Guest: tap ดาบใหม่ = ตี 1 ครั้ง กดค้าง/ไม่กด = ไม่ตีเอง */
     const gTapSeq = inp.atkSeq ?? 0, gTapFired = (g.guestTapFired ?? {})[guest.id] ?? 0;
-    const gt = !turretTgt && gTapSeq > gTapFired ? nearestAttackable(g, guest, 640) : null;
+    const gt = !turretTgt && gTapSeq > gTapFired ? (gTgtUnit && !gTgtUnit.dead && gTgtUnit.team !== guest.team ? gTgtUnit : nearestAttackable(g, guest, 640)) : null;
     if (gt && dist(guest.x, guest.y, gt.x, gt.y) <= guest.range + gt.radius * 0.7 + 8 && guest.atkTimer <= 0 && guest.dashT <= 0 && guest.recallT <= 0) {
       basicAttack(g, guest, gt);
       (g.guestTapFired ??= {})[guest.id] = gTapSeq;
@@ -12678,7 +12695,7 @@ interface MpAction { seq: number; type: 'skill' | 'buy' | 'sell' | 'upgrade' | '
    t:'snap' host -> guests snapshot (~20/s), timestamp = host wall clock,
             ack = latest applied input seq PER GUEST (guestAck[guestKey]). */
 type RoomMessage =
-  | { t: 'in'; seq: number; id: string; mx: number; my: number; ax: number; ay: number; atk: number; tgt: number; s1: number; s2: number; s3: number; ult: number; dt?: number }
+  | { t: 'in'; seq: number; id: string; mx: number; my: number; ax: number; ay: number; atk: number; tgt: number; lock?: number; s1: number; s2: number; s3: number; ult: number; dt?: number }
   | { t: 'snap'; timestamp: number; time: number; ack: Record<string, number> };
 /* ===== room lobby (RoomValue = host-written room, GuestRec = latest packet
    per guest: lobby choice first, then live input during the match) ===== */
@@ -13114,7 +13131,7 @@ function previewLocalAttack(g: G, p: Unit) {
   }
   const tapSeq = g.attackTapSeq ?? 0;
   /* ปุ่มโจมตีป้อม (Guest): กดค้าง = ตีป้อมที่ล็อกไว้ต่อเนื่อง ไม่ผ่านประตู tap */
-  const turretHold = !!g.turretHold && !!target && isStructure(target);
+  const turretHold = !!target && g.attackRight;
   if (!turretHold && tapSeq <= (g.attackTapFiredSeq ?? 0)) return;
   if (!target) target = nearestAttackable(g, p, 640);
   if (!target || dist(p.x, p.y, target.x, target.y) > p.range + target.radius * 0.7 + 8) return;
@@ -13319,7 +13336,7 @@ function clientTick(g: G, dt: number, input: Input) {
     let mag = Math.hypot(mx, my);
     if (p.recallT > 0 && mag > 0.12) cancelRecall(g, p, 'Recall ถูกยกเลิก (ขยับ)');
     if (p.recallT > 0 || p.rootT > 0 || p.stunT > 0 || p.dashT > 0) mag = 0; /* ติด Dash/Stun/Root = หยุด prediction ใช้ตำแหน่ง Host */
-    if (mag > 0.12) { if (!g.turretHold) g.attackTarget = -1; g.hasMove = false; /* ขยับเอง = ยกเลิกเป้า (ยกเว้นกำลังกดปุ่มโจมตีป้อมค้าง) */ }
+    if (mag > 0.12) { if (g.attackRight) { g.attackTarget = -1; g.attackRight = false; } g.hasMove = false; /* ขยับเอง = ยกเลิกเป้า (ยกเว้นกำลังกดปุ่มโจมตีป้อมค้าง) */ }
   }
   /* guest ฝั่งห้อง: โจมตีปกติแบบโค้ดเก่าเหมือนโฮสต์ทุกประการ
      (ศัตรูในระยะตีเองอัตโนมัติ / ล็อกเป้าหรือกดปุ่มโจมตีค้างเดินเข้าหา) */
@@ -15096,7 +15113,7 @@ export default function App() {
   useEffect(() => {
     if (screen !== 'game') return;
     const down = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
+      const k = e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.code.startsWith('Digit') ? e.code.slice(5) : e.key.toLowerCase(); /* ใช้ได้แม้คีย์บอร์ดเป็นภาษาไทย */
       if ([' ', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'tab'].includes(k)) e.preventDefault();
       if (k === 'tab') { if (!e.repeat) setBoardOpen(v => !v); return; }
       if (k.startsWith('arrow')) {
@@ -15130,6 +15147,7 @@ export default function App() {
       else if (k === 'r' || k === '4') { if (isRangedAimSkill(p.kind as HeroKind, 3)) startAim(3); else doSkill(3); }
       else if (k === 'b') doRecall(); /* B = Recall วาร์ปกลับฐาน */
       else if (k === 'y') toggleCamFree();
+      else if ((k === 'c' || k === 'v' || k === 't') && !e.repeat) attackNow(k === 'c' ? 'creep' : k === 'v' ? 'hero' : 'turret');
       /* M = เปิด/ปิดร้านค้า (toggle เดียวกับคลิกไอคอนร้านค้า) ไม่ชน
          Q/W/E/R สกิล, B Recall, คลิกเดิน/ตี — เสียงย้ายไปปุ่ม N */
       else if (k === 'm') { setBoardOpen(false); setShopOpen(v => !v); }
@@ -15137,14 +15155,13 @@ export default function App() {
       else if (k === ' ') {
         lockCameraToPlayer(true); /* Space always re-locks, even from free mode */
         /* Space: กดย้ำ 1 ครั้ง = ตี 1 ครั้ง (กดค้างไม่นับซ้ำ) */
-        g.attackHeld = true;
-        if (!e.repeat) g.attackTapSeq = (g.attackTapSeq ?? 0) + 1;
+        if (!e.repeat) attackNow('auto');
       }
       /* only arrow keys enter the movement key set */
       if (k.startsWith('arrow')) inputRef.current.keys.add(k);
     };
     const up = (e: KeyboardEvent) => {
-      const k = e.key.toLowerCase();
+      const k = e.code.startsWith('Key') ? e.code.slice(3).toLowerCase() : e.code.startsWith('Digit') ? e.code.slice(5) : e.key.toLowerCase(); /* ใช้ได้แม้คีย์บอร์ดเป็นภาษาไทย */
 
       const slot = k === 'q' || k === '1' ? 0 : k === 'w' || k === '2' ? 1
         : k === 'e' || k === '3' ? 2 : k === 'r' || k === '4' ? 3 : -1;
@@ -15320,6 +15337,7 @@ export default function App() {
                 aim: v?.aim ?? Math.PI, offline,
                 atkSeq: (v?.pkt as { atk?: number } | undefined)?.atk ?? 0,
                 tgt: (v?.pkt as { tgt?: number } | undefined)?.tgt ?? -1,
+                lock: (v?.pkt as { lock?: number } | undefined)?.lock ?? 0,
               };
             }
             if (offline) { anyOffline = true; continue; }
@@ -15412,6 +15430,7 @@ export default function App() {
               ax: Math.round(Math.cos(aimR) * 100) / 100, ay: Math.round(Math.sin(aimR) * 100) / 100,
               atk: g.attackTapSeq ?? 0,
               tgt: g.attackTarget ?? -1,
+              lock: g.attackRight ? 1 : 0,
               s1: actionQueueRef.current.some(a => a.type === 'skill' && a.slot === 0) ? 1 : 0,
               s2: actionQueueRef.current.some(a => a.type === 'skill' && a.slot === 1) ? 1 : 0,
               s3: actionQueueRef.current.some(a => a.type === 'skill' && a.slot === 2) ? 1 : 0,
@@ -15521,6 +15540,7 @@ export default function App() {
   const dragMovedRef = useRef(false);
   const onDragDown = (e: React.PointerEvent<HTMLElement>) => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragMovedRef.current = false;
     const el = e.currentTarget as HTMLElement;
     panelDragRef.current = { id: e.pointerId, el, startX: e.clientX, startY: e.clientY, startTop: el.scrollTop, startLeft: el.scrollLeft, moved: false };
   };
@@ -15529,7 +15549,7 @@ export default function App() {
     const el = d.el;
     const axis = el.dataset.dragAxis || 'y';
     const dx = e.clientX - d.startX, dy = e.clientY - d.startY;
-    if (Math.abs(dx) > 6 || Math.abs(dy) > 6) { d.moved = true; dragMovedRef.current = true; }
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) { d.moved = true; dragMovedRef.current = true; }
     if (!d.moved) return;
     if (axis === 'x') el.scrollLeft = d.startLeft - dx; else el.scrollTop = d.startTop - dy;
   };
@@ -15617,28 +15637,6 @@ export default function App() {
   };
 
   /* enemy under the cursor, if any (shared by left/touch clicks) */
-  const enemyAt = useCallback((sx: number, sy: number): Unit | null => {
-    const g = gameRef.current; if (!g) return null;
-    const { x: wx, y: wy } = screenToWorld(sx, sy);
-    let best: Unit | null = null, bestD = 100;
-    const myTeam = playerOf(g).team;
-    for (const u of g.units) {
-      if (u.dead || u.team === myTeam) continue;
-      if (hiddenFromBlue(g, u)) continue;
-      const d = Math.hypot(wx - u.x, wy - u.y);
-      if (d < bestD + u.radius) { bestD = d; best = u; }
-    }
-    return best;
-  }, [screenToWorld]);
-  /* touch tap: move-to-point (marker on the ground), or attack when the
-     tap lands on an enemy (มือถือใช้ทางนี้เท่านั้น ไม่เปลี่ยน) */
-  const clickWorld = useCallback((sx: number, sy: number) => {
-    const g = gameRef.current; if (!g) return;
-    const { x: wx, y: wy } = screenToWorld(sx, sy);
-    const best = enemyAt(sx, sy);
-    if (best) { g.attackTarget = best.id; g.attackRight = false; g.hasMove = false; }
-    else { g.moveTx = clamp(wx, WORLD_MARGIN, WORLD_W - WORLD_MARGIN); g.moveTy = clamp(wy, WORLD_MARGIN, WORLD_H - WORLD_MARGIN); g.hasMove = true; g.attackTarget = -1; g.attackRight = false; faceToward(playerOf(g), g.moveTx, g.moveTy); }
-  }, [screenToWorld, enemyAt]);
   /* คลิกขวา PC: ศัตรูใต้เคอร์เซอร์ (เฉพาะคลิกขวา ไม่แตะคลิกซ้าย/มือถือ)
      กล่องโดนกว้างครอบตัวสไปรต์ทั้งตัว วงใต้เท้า หลอดเลือด และชื่อ
      เหนือหัว แปลงพิกัดด้วย screenToWorld ตัวเดียวกับคำสั่งเดิน
@@ -15686,12 +15684,33 @@ export default function App() {
     /* หันทันทีตอนสั่งเดิน (ไม่รอเริ่มเดิน): dx<0 หันซ้าย, dx>0 หันขวา */
     faceToward(playerOf(g), g.moveTx, g.moveTy);
   }, [screenToWorld, enemyAtRight]);
+  /* touch tap: move-to-point (marker on the ground), or attack when the
+     tap lands on an enemy (มือถือใช้ทางนี้เท่านั้น ไม่เปลี่ยน) */
+  const clickWorld = useCallback((sx: number, sy: number) => {
+    const g = gameRef.current; if (!g) return;
+    const { x: wx, y: wy } = screenToWorld(sx, sy);
+    const best = enemyAtRight(sx, sy);
+    if (best) { g.attackTarget = best.id; g.attackRight = true; g.hasMove = false; }
+    else { g.moveTx = clamp(wx, WORLD_MARGIN, WORLD_W - WORLD_MARGIN); g.moveTy = clamp(wy, WORLD_MARGIN, WORLD_H - WORLD_MARGIN); g.hasMove = true; g.attackTarget = -1; g.attackRight = false; faceToward(playerOf(g), g.moveTx, g.moveTy); }
+  }, [screenToWorld, enemyAtRight]);
   /* left-click: attack / skill aim only — never a move order */
   const leftClickWorld = useCallback((sx: number, sy: number) => {
     const g = gameRef.current; if (!g) return;
-    const best = enemyAt(sx, sy);
-    if (best) { g.attackTarget = best.id; g.attackRight = false; g.hasMove = false; }
-  }, [enemyAt]);
+    const best = enemyAtRight(sx, sy);
+    if (best) { g.attackTarget = best.id; g.attackRight = true; g.hasMove = false; }
+  }, [enemyAtRight]);
+
+  const attackNow = (mode: AttackMode) => {
+    const g = gameRef.current; if (!g) return;
+    const p = playerOf(g); if (!p || p.dead) return;
+    const locked = mode === 'auto' && g.attackRight && g.attackTarget >= 0;
+    if (!locked) {
+      const t = pickTarget(g, p, mode);
+      if (!t) { floatText(g, p.x, p.y - 150, mode === 'turret' ? 'ไม่มีป้อมในระยะ' : mode === 'creep' ? 'ไม่มีคริปในระยะ' : mode === 'hero' ? 'ไม่มีฮีโร่ศัตรูในระยะ' : 'ไม่มีเป้าในระยะ', '#ffd60a', 18); return; }
+      g.attackTarget = t.id; g.attackRight = mode === 'turret'; g.hasMove = false;
+    }
+    g.attackTapSeq = (g.attackTapSeq ?? 0) + 1;
+  };
 
   const onCanvasPointerDown = (e: React.PointerEvent) => {
     audioRef.current.unlock();
@@ -17115,7 +17134,7 @@ export default function App() {
               e.preventDefault();
               const g = gameRef.current; if (!g) return;
               /* กดค้างปุ่มโจมตี = ล็อกเป้าใกล้สุด เดินเข้าหา ตีต่อเนื่อง */
-              g.attackHeld = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1;
+              attackNow('auto');
             }}
             onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
             onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
@@ -17125,7 +17144,7 @@ export default function App() {
             {heroChoice === 'archer' ? <Crosshair size={34} /> : <Sword size={34} />}
           </button>
           <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
-                    onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; g.turretHold = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1; } }}
+                    onPointerDown={e => { e.preventDefault(); attackNow('turret'); }}
                     onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
@@ -17337,7 +17356,7 @@ export default function App() {
                   )}
                 </button>
                 <button aria-label="โจมตี"
-                  onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; g.attackHeld = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1; }}
+                  onPointerDown={e => { e.preventDefault(); attackNow('auto'); }}
                   onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                   onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                   onPointerCancel={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
@@ -17349,7 +17368,7 @@ export default function App() {
                     ชิดขอบขวา ไม่ทับ R (ขอบล่าง R = bottom 104, ปุ่มนี้จบที่ bottom 104 พอดี)
                     ไม่ทับ Recall (อยู่ล่างซ้ายของปุ่มนี้) และไม่ทับ E/Q/W */}
                 <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
-                  onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; g.turretHold = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1; } }}
+                  onPointerDown={e => { e.preventDefault(); attackNow('turret'); }}
                   onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                   onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                   onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
@@ -17505,7 +17524,7 @@ export default function App() {
                       e.preventDefault();
                       const g = gameRef.current; if (!g) return;
                       /* กดค้างปุ่มโจมตี = ล็อกเป้าใกล้สุด เดินเข้าหา ตีต่อเนื่อง */
-                      g.attackHeld = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1;
+                      attackNow('auto');
                     }}
                     onPointerUp={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
                     onPointerLeave={() => { const g = gameRef.current; if (g) g.attackHeld = false; }}
@@ -17515,7 +17534,7 @@ export default function App() {
                     {heroChoice === 'archer' ? <Crosshair size={24} /> : <Sword size={24} />}
                   </button>
 <button aria-label="โจมตีป้อมเฉพาะ" title="โจมตีป้อมเฉพาะ — ล็อกป้อม/คริสตัลศัตรูใกล้สุดแล้วเดินไปตี"
-                    onPointerDown={e => { e.preventDefault(); const g = gameRef.current; if (!g) return; const p = playerOf(g); if (!p) return; let best: any = null, bestD = 900; for (const u of g.units) { if (u.dead || u.team === p.team || !isStructure(u)) continue; const d = dist(p.x, p.y, u.x, u.y); if (d < bestD) { bestD = d; best = u; } } if (best) { g.attackTarget = best.id; g.attackHeld = true; g.turretHold = true; g.attackTapSeq = (g.attackTapSeq ?? 0) + 1; } }}
+                    onPointerDown={e => { e.preventDefault(); attackNow('turret'); }}
                     onPointerUp={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerLeave={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
                     onPointerCancel={() => { const g = gameRef.current; if (g) { g.attackHeld = false; g.turretHold = false; } }}
@@ -17650,6 +17669,18 @@ export default function App() {
             </div></>
           )}
 
+          {hud && !shopOpen && !boardOpen && !hud.over && (
+            <div className="pointer-events-auto absolute right-1.5 top-[36%] z-40 flex flex-col gap-1.5">
+              {([['hero', 'ฮีโร่', 'V'], ['creep', 'คริป', 'C']] as const).map(([mode, label, key]) => (
+                <button key={mode} type="button" aria-label={'ตี' + label}
+                  onPointerDown={e => { e.preventDefault(); e.stopPropagation(); attackNow(mode); }}
+                  className="keep-round flex h-12 w-12 touch-none select-none flex-col items-center justify-center rounded-full border-2 border-[#222] bg-[#fffdf4] text-[11px] font-extrabold leading-tight text-[#22201c] active:scale-90">
+                  {label}{!isTouch && <span className="text-[9px]">{key}</span>}
+                </button>
+              ))}
+            </div>
+          )}
+
           {shopOpen && (<>
             <button type="button" aria-label="แตะเพื่อปิดร้านค้า" onClick={() => setShopOpen(false)} className="absolute inset-0 z-[60] bg-[rgba(34,32,28,0.35)]" />
             {/* Shop panel starts BELOW the top HUD (level/HP/mana/gold/minimap/time
@@ -17755,7 +17786,7 @@ export default function App() {
                   onScroll={updateShopScrollState}
                   {...dragProps('y')}
                   className="allow-scroll px-shop-scroll min-h-0 w-full min-w-0 flex-1 space-y-1 overflow-y-auto pr-0.5"
-                  style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', touchAction: 'none', overscrollBehavior: 'contain', paddingBottom: 24 }}>
+                  style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', touchAction: 'pan-y', overscrollBehavior: 'contain', paddingBottom: 24 }}>
                 {shopItems.map(({ item, idx, reason }, pos) => {
                   const owned = hud?.items.includes(idx);
                   const afford = (hud?.gold ?? 0) >= item.price;
@@ -17771,8 +17802,13 @@ export default function App() {
                         {reason && <span className="block text-[10px] font-semibold leading-snug text-[#14639f] [overflow-wrap:anywhere]">แนะนำ: {reason}</span>}
                         <span className="block text-[9px] leading-snug text-[#9a5a00] [overflow-wrap:anywhere]">{item.counter}</span>
                       </span>
-                      <span className="num shrink-0 text-sm font-bold text-[#9a6200]">{item.price} ทอง</span>
-                      {!owned && (
+                                            {owned ? (
+                        <button type="button"
+                          onClick={() => { const slot = hud?.items.indexOf(idx) ?? -1; if (slot < 0) return; if (mpRef.current.role === 'guest') queueAction('sell', slot); else { const g = gameRef.current; if (g) sellItem(g, slot); } }}
+                          className="relative z-10 h-11 w-[68px] shrink-0 border-2 border-[#222] bg-[#ffb3ab] px-1 text-xs font-extrabold leading-tight text-[#7a1f2b] active:scale-95">
+                          ขาย +{Math.floor(item.price / 2)}
+                        </button>
+                      ) : (
                         <button type="button"
                           onClick={() => setPrebuyIdx(prebuyIdx === idx ? null : idx)}
                           className={`relative z-10 h-10 w-[64px] shrink-0 border-2 border-[#222] px-1 text-xs font-extrabold leading-tight transition active:scale-95 ${prebuyIdx === idx ? 'bg-[#7ce7ff] text-[#123a5e]' : 'bg-[#fffdf4] text-[#14639f]'}`}>
@@ -17782,8 +17818,8 @@ export default function App() {
                       <button type="button"
                         disabled={owned ? !item.active : !afford}
                         onClick={() => { if (owned && item.active) { const g = gameRef.current; if (g) useActiveItem(g, playerOf(g), idx); } else if (mpRef.current.role === 'guest') queueAction('buy', idx); else { const g = gameRef.current; if (g) buyItem(g, playerOf(g), idx); } }}
-                        className={`relative z-10 h-10 w-[64px] shrink-0 border-2 border-[#222] px-1 text-xs font-extrabold leading-tight transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${owned && item.active ? 'bg-[#7ce7ff] text-[#123a5e]' : owned ? 'bg-[rgba(61,220,132,0.35)] text-[#1e8a4c]' : afford ? 'bg-[#ffd60a] text-[#22201c]' : 'bg-[#d8d2c4] text-[#6f6450]'}`}>
-                        {owned && item.active ? 'กดใช้' : owned ? 'มีแล้ว ✓' : afford ? 'ซื้อ' : 'ทองไม่พอ'}
+                        className={`relative z-10 h-11 w-[68px] shrink-0 border-2 border-[#222] px-1 text-xs font-extrabold leading-tight transition active:scale-95 disabled:cursor-not-allowed disabled:opacity-60 ${owned && item.active ? 'bg-[#7ce7ff] text-[#123a5e]' : owned ? 'bg-[rgba(61,220,132,0.35)] text-[#1e8a4c]' : afford ? 'bg-[#ffd60a] text-[#22201c]' : 'bg-[#d8d2c4] text-[#6f6450]'}`}>
+                        {owned && item.active ? 'กดใช้' : owned ? 'มีแล้ว ✓' : afford ? `ซื้อ ${item.price}` : `${item.price} ทอง`}
                       </button>
                     </div>
                   );
